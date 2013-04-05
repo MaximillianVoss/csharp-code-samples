@@ -1,0 +1,43 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SS4
+{
+    class Rules
+    {
+        public class Rule_F
+        {
+            public static string For {get; set;}
+            public static string T {get; set;}
+            public static string DO {get; set;}
+            public static string F2 {get; set;}
+        }
+        public class Rule_T
+        {  
+            public static string  First { get; set;}
+            public static string Second {get;set;}
+            public static string Third { get ;set;}
+
+        } 
+
+        public static string[]  Main_Rule= {"E"};
+        public static string[] First_Collection = { "F1","F2"};
+        public static string[] Second_Collection = {"T1","T2","T3","T4","T5" };
+        public static string[] Third_Collestion = { "E1","E2","E3","F2" };
+
+
+        public static string[] F1 = {"for","E","do","E"};
+        public static string[] F2 = { "a",":=", "a" };
+        public static string[] T1 = { "(", "E",";","E",";","E", ")" };
+        public static string[] T2 = { "(",  ";",  ";", ")" };
+        public static string[] T3 = { "(", "E", ";", "E", ";",  ")" };
+        public static string[] T4 = { "(", ";", "E", ";", "E",  ")" };
+        public static string[] T5 = { "(", ";", "E", ";", ")" };
+        public static string[] E1 = {"a","<","a"};
+        public static string[] E2 = { "a", "=", "a" };
+        public static string[] E3 = { "a", ">", "a" };
+    }
+}
