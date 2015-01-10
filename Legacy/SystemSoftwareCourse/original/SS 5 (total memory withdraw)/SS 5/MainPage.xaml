@@ -1,0 +1,135 @@
+﻿<Page
+    x:Class="SS_5.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:SS_5"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+    <Page.Resources>
+        <CollectionViewSource x:Name="cvsMain" IsSourceGrouped="True" ItemsPath="Types_List"/>
+    </Page.Resources>
+    <Grid Background="#FF0099CC" Style="{StaticResource LayoutRootStyle}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="683*"/>
+            <ColumnDefinition Width="684*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="109*"/>
+            <RowDefinition Height="579*"/>
+            <RowDefinition Height="80*"/>
+        </Grid.RowDefinitions>
+        <TextBlock x:Uid="MainTitle2" HorizontalAlignment="Left" Margin="30,10,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Height="99" Width="699" FontSize="72" FontFamily="Segoe UI" Grid.ColumnSpan="2" Text="Менеджер памяти"/>
+
+        <SemanticZoom x:Name="semanticZoom" Margin="55,80,30,8" Grid.Row="1">
+            <SemanticZoom.ZoomedInView>
+                <GridView Grid.Column="1" x:Name="gvMain" ItemsSource="{Binding Source={StaticResource cvsMain}}" SelectionMode="None" Margin="3,0,-6,0" ToolTipService.ToolTip="Here's information about your types of data" TabNavigation="Cycle">
+                    <GridView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid HorizontalAlignment="Center" Width="100" Height="60">
+                                <StackPanel VerticalAlignment="Bottom" Background="#FF0099CC">
+                                    <TextBlock Text="{Binding Name}" Foreground="Gainsboro" Style="{StaticResource TitleTextStyle}"  FontSize="19.6" Margin="15,0" Width="100" Height="20" VerticalAlignment="Stretch" HorizontalAlignment="Left"/>
+                                    <TextBlock Text="{Binding Type}"  Foreground="Gainsboro" Style="{StaticResource TitleTextStyle}" Margin="15,0,15,0" Width="100" Height="20"/>
+                                    <TextBlock Text="{Binding Comment}" Foreground="{StaticResource ListViewItemPlaceholderBackgroundThemeBrush}" Style="{StaticResource TitleTextStyle}" Margin="15,0,15,0" Width="100" Height="20" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </GridView.ItemTemplate>
+                    <GridView.ItemContainerStyle>
+                        <Style TargetType="GridViewItem">
+                            <Setter Property="Margin" Value="1" />
+                            <Setter Property="BorderBrush" Value="WhiteSmoke" />
+                            <Setter Property="BorderThickness" Value="4" />
+                            <Setter Property="HorizontalContentAlignment" Value="Center" />
+                            <Setter Property="VerticalContentAlignment" Value="Center" />
+                        </Style>
+                    </GridView.ItemContainerStyle>
+                    <GridView.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="1,0,0,6">
+                                        <Button Style="{StaticResource TextPrimaryButtonStyle}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding GroupName}" Margin="3,-7,10,10" Style="{StaticResource GroupHeaderTextStyle}"/>
+                                                <TextBlock Text="{StaticResource ChevronGlyph}" FontFamily="Segoe UI Symbol" Margin="0,-7,0,10" Style="{StaticResource GroupHeaderTextStyle}"/>
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                            <GroupStyle.Panel>
+                                <ItemsPanelTemplate>
+                                    <VariableSizedWrapGrid Orientation="Vertical" Margin="0,0,80,0" ItemHeight="65" ItemWidth="110"/>
+                                </ItemsPanelTemplate>
+                            </GroupStyle.Panel>
+                        </GroupStyle>
+                    </GridView.GroupStyle>
+                    <GridView.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </GridView.ItemsPanel>
+                </GridView>
+            </SemanticZoom.ZoomedInView>
+            <SemanticZoom.ZoomedOutView>
+                <GridView x:Name="gvZoomedOut" SelectionMode="None" Padding="116,37,40,46">
+                    <GridView.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Group.GroupName}" Style="{StaticResource GroupHeaderTextStyle}" FontStyle="Normal"/>
+                        </DataTemplate>
+                    </GridView.ItemTemplate>
+                    <GridView.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapGrid ItemWidth="170" ItemHeight="170" MaximumRowsOrColumns="1" VerticalChildrenAlignment="Stretch" VerticalAlignment="Stretch" HorizontalAlignment="Left" />
+                        </ItemsPanelTemplate>
+                    </GridView.ItemsPanel>
+                    <GridView.ItemContainerStyle>
+                        <Style TargetType="GridViewItem">
+                            <Setter Property="Margin" Value="4" />
+                            <Setter Property="Padding" Value="10" />
+                            <Setter Property="BorderBrush" Value="WhiteSmoke" />
+                            <Setter Property="BorderThickness" Value="6" />
+                            <Setter Property="HorizontalContentAlignment" Value="Center" />
+                            <Setter Property="VerticalContentAlignment" Value="Center" />
+                        </Style>
+                    </GridView.ItemContainerStyle>
+                </GridView>
+            </SemanticZoom.ZoomedOutView>
+        </SemanticZoom>
+        <TextBlock x:Name="Count" Margin="30,113,0,0" Grid.Row="1" TextWrapping="NoWrap" TextTrimming="WordEllipsis" VerticalAlignment="Top" Height="181" FontSize="180" Grid.Column="1" HorizontalAlignment="Left" Width="598" ToolTipService.ToolTip="Total memory consumption"/>
+        <TextBlock x:Uid="DataListTitle" x:Name="DataList" HorizontalAlignment="Left" Margin="31,16,0,0" Grid.Row="1" TextWrapping="Wrap" VerticalAlignment="Top" Height="65" Width="356" FontSize="48" Text="Типы данных"/>
+        <TextBlock x:Uid="TotalBytesTitle" x:Name="Bytes" Grid.Column="1" HorizontalAlignment="Left" Margin="30,299,0,0" Grid.Row="1" TextWrapping="Wrap" VerticalAlignment="Top" Height="91" Width="196" FontSize="76" Text="Байт"/>
+        <TextBlock x:Uid="MemoryConsuption" Grid.Column="1" HorizontalAlignment="Left" Margin="30,16,0,0" Grid.Row="1" TextWrapping="Wrap" VerticalAlignment="Top" Height="65" Width="598" FontSize="48" Text="Общее потребление памяти"/>
+    </Grid>
+    <Page.BottomAppBar>
+        <AppBar x:Name="bottomAppBar" Padding="10,0,10,0" Background="#FF005A8F" Foreground="#FF005A8F" BorderBrush="#FF5D9ABD" IsSticky="True">
+            <Grid Margin="0,0,0,0">
+                <Button x:Uid="Back" x:Name="DoneBtn" Style="{StaticResource PreviousAppBarButtonStyle}" AutomationProperties.Name="Назад"  Background="#FF044D7D" BorderBrush="#FF044D7D" Foreground="White" Click="Button_Click_2" HorizontalAlignment="Left" Height="89" Width="106" VerticalAlignment="Bottom" />
+                <Button x:Uid="Hide2" x:Name="PinBtn" Style="{StaticResource PinAppBarButtonStyle}" AutomationProperties.Name="Скрыть"  Background="#FF044D7D" BorderBrush="#FF044D7D" Foreground="White" Click="Button_Click_4" HorizontalAlignment="Right" Height="89" Width="106" VerticalAlignment="Bottom" />
+            </Grid>
+        </AppBar>
+    </Page.BottomAppBar>
+    <Page.TopAppBar>
+        <AppBar x:Name="TopAppBar" Background="#00000000" BorderBrush="#00000000" Margin="0,0,0,70">
+            <Grid Height="631" Background="#00000000">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="616*"/>
+                    <RowDefinition Height="15*"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="330*"/>
+                    <ColumnDefinition Width="343*"/>
+                </Grid.ColumnDefinitions>
+                <Rectangle Grid.Column="1" Fill="#FF005A8F" Margin="0,0,0,0" Grid.RowSpan="2"/>
+                <RichEditBox x:Name="RichEditBox" Margin="30,114,30,198" TextChanged="RichEditBox_TextChanged" FontSize="20" Background="#FFFEFEFE" Foreground="#FF3A3434" HorizontalContentAlignment="Stretch" BorderBrush="{x:Null}" Grid.Column="1" ToolTipService.ToolTip="Type your code here"/>
+                <TextBlock Grid.Column="1" Margin="30,24,0,0" TextWrapping="Wrap" Text="Правка кода" VerticalAlignment="Top" Height="85" FontSize="72" HorizontalAlignment="Left" Width="626"/>
+                <Button x:Uid="Done2" x:Name="ChkBtn" Style="{StaticResource YesAppBarButtonStyle}" AutomationProperties.Name="Готоао"  Background="#FF044D7D" BorderBrush="#FF044D7D" Foreground="White" Click="Button_Click_5" HorizontalAlignment="Left" Height="89" Width="106" VerticalAlignment="Bottom" Grid.RowSpan="2" Grid.Column="1" />
+                <Button x:Uid="Hide1" x:Name="PinBtn2" Style="{StaticResource PinAppBarButtonStyle}" AutomationProperties.Name="Скрыть"  Background="#FF044D7D" BorderBrush="#FF044D7D" Foreground="White" Click="Button_Click_6" HorizontalAlignment="Right" Height="89" Width="106" VerticalAlignment="Bottom" Grid.Column="1" Margin="0" Grid.RowSpan="2" ToolTipService.ToolTip="Click to hide" />
+                <ListBox x:Name="OracleLst" Grid.Column="1" Height="89" Margin="30,448,30,0" VerticalAlignment="Top"/>
+                <TextBlock Grid.Column="1" HorizontalAlignment="Left" Margin="30,423,0,0" TextWrapping="Wrap" Text="Ожидаемый символ:" VerticalAlignment="Top" Height="22" Width="199" FontSize="20"/>
+
+            </Grid>
+        </AppBar>
+    </Page.TopAppBar>
+</Page>

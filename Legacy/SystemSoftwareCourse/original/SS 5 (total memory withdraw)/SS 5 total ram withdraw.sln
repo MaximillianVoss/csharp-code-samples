@@ -1,0 +1,64 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 14
+VisualStudioVersion = 14.0.22310.1
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SS 5", "SS 5\SS 5.csproj", "{C3DABF81-8143-4686-BC98-85C4066015C0}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = ".nuget", ".nuget", "{8E199E95-85CB-4D5B-9895-7AFF5AC7D801}"
+	ProjectSection(SolutionItems) = preProject
+		.nuget\NuGet.Config = .nuget\NuGet.Config
+		.nuget\NuGet.exe = .nuget\NuGet.exe
+		.nuget\NuGet.targets = .nuget\NuGet.targets
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|ARM = Debug|ARM
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|Any CPU = Release|Any CPU
+		Release|ARM = Release|ARM
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Debug|ARM.ActiveCfg = Debug|ARM
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Debug|ARM.Build.0 = Debug|ARM
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Debug|ARM.Deploy.0 = Debug|ARM
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Debug|x64.ActiveCfg = Debug|x64
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Debug|x64.Build.0 = Debug|x64
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Debug|x64.Deploy.0 = Debug|x64
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Debug|x86.ActiveCfg = Debug|x86
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Debug|x86.Build.0 = Debug|x86
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Debug|x86.Deploy.0 = Debug|x86
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Release|ARM.ActiveCfg = Release|ARM
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Release|ARM.Build.0 = Release|ARM
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Release|ARM.Deploy.0 = Release|ARM
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Release|x64.ActiveCfg = Release|x64
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Release|x64.Build.0 = Release|x64
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Release|x64.Deploy.0 = Release|x64
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Release|x86.ActiveCfg = Release|x86
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Release|x86.Build.0 = Release|x86
+		{C3DABF81-8143-4686-BC98-85C4066015C0}.Release|x86.Deploy.0 = Release|x86
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(TeamFoundationVersionControl) = preSolution
+		SccNumberOfProjects = 2
+		SccEnterpriseProvider = {4CA58AB2-18FA-4F8D-95D4-32DDF27D184C}
+		SccTeamFoundationServer = https://maximillianvosstfs.visualstudio.com/defaultcollection
+		SccProjectUniqueName0 = SS\u00205\\SS\u00205.csproj
+		SccProjectName0 = SS\u00205
+		SccLocalPath0 = SS\u00205
+		SccLocalPath1 = .
+	EndGlobalSection
+EndGlobal
