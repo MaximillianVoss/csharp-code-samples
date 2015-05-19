@@ -1,0 +1,8 @@
+preservation/*.csv text eol=lf
+preservation/*.txt text eol=lf
+preservation/*.json text eol=lf
+*.md text eol=lf
+*.cs text eol=lf
+*.csproj text eol=lf
+*.ps1 text eol=lf
+original/** -text -diff
