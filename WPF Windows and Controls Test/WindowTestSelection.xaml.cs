@@ -28,7 +28,8 @@ namespace WPF_Windows_and_Controls_Test
                     typeof(WindowTestTextInputs),
                     typeof(WindowTestButtons),
                     typeof(WindowTestComboBoxes),
-                    typeof(WindowTestBase)
+                    typeof(WindowTestBase),
+                    typeof(WindowTestCanvas)
                 };
             this.tests = new Dictionary<String, Type>();
             foreach (Type item in testWindowsTypes)

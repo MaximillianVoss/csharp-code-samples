@@ -70,6 +70,9 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="GraphCanvas.xaml.cs">
+      <DependentUpon>GraphCanvas.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Классы\BaseControl.cs" />
     <Compile Include="ButtonImage.xaml.cs">
       <DependentUpon>ButtonImage.xaml</DependentUpon>
@@ -152,6 +155,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="ButtonPrimary.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="GraphCanvas.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

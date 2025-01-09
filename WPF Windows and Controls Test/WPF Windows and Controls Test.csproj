@@ -63,6 +63,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="WindowTestCanvas.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="WindowTestComboBoxes.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -84,6 +88,9 @@
     </Compile>
     <Compile Include="WindowTestBase.xaml.cs">
       <DependentUpon>WindowTestBase.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="WindowTestCanvas.xaml.cs">
+      <DependentUpon>WindowTestCanvas.xaml</DependentUpon>
     </Compile>
     <Compile Include="WindowTestComboBoxes.xaml.cs">
       <DependentUpon>WindowTestComboBoxes.xaml</DependentUpon>

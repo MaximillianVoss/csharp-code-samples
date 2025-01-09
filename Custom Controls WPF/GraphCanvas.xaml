@@ -1,0 +1,16 @@
+﻿<Window x:Class="GraphApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:CustomControlsWPF"
+        Title="Graph App" Height="450" Width="800">
+    <Grid>
+        <local:GraphCanvas Width="500" 
+                           Height="400" 
+                           Lines="{Binding MyLines}" 
+                           LineThickness="2" 
+                           PointSize="5" 
+                           ShowGrid="True" 
+                           ShowTicks="True" 
+                           Background="White" />
+    </Grid>
+</Window>
