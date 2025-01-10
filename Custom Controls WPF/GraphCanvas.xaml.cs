@@ -49,6 +49,16 @@ namespace CustomControlsWPF
         /// </summary>
         private TextBlock _coordinatesText;
 
+        /// <summary>
+        /// Origin point for the coordinate system.
+        /// </summary>
+        private Point _origin = new Point(0, 0);
+
+        /// <summary>
+        /// Base step size for the grid.
+        /// </summary>
+        private const double BaseStep = 100.0;
+
         #endregion
 
         #region Свойства зависимостей
@@ -147,7 +157,7 @@ namespace CustomControlsWPF
                 "AxisMode",
                 typeof(AxisDisplayMode),
                 typeof(GraphCanvas),
-                new PropertyMetadata(AxisDisplayMode.BottomLeft, OnVisualPropertyChanged));
+                new PropertyMetadata(AxisDisplayMode.BottomLeft, OnAxisModeChanged));
 
         #endregion
 
@@ -158,7 +168,7 @@ namespace CustomControlsWPF
         /// </summary>
         public GraphCanvas()
         {
-            this.SizeChanged += (s, e) => DrawGraph();
+            this.SizeChanged += (s, e) => OnCanvasSizeChanged();
             this.MouseMove += OnMouseMove;
             this.MouseWheel += OnMouseWheel;
             this.MouseDown += OnMouseDown;
@@ -190,6 +200,7 @@ namespace CustomControlsWPF
             if (graphCanvas != null)
             {
                 graphCanvas._lineColors.Clear(); // Reset colors for new data
+                graphCanvas.CalculateOrigin();
                 graphCanvas.DrawGraph();
             }
         }
@@ -202,6 +213,63 @@ namespace CustomControlsWPF
         private static void OnVisualPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             (d as GraphCanvas)?.DrawGraph();
+        }
+
+        /// <summary>
+        /// Handles changes to the AxisMode property.
+        /// </summary>
+        /// <param name="d">The dependency object.</param>
+        /// <param name="e">The event arguments.</param>
+        private static void OnAxisModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var graphCanvas = d as GraphCanvas;
+            if (graphCanvas != null)
+            {
+                graphCanvas.CalculateOrigin();
+                graphCanvas.CenterGraph();
+                graphCanvas.DrawGraph();
+            }
+        }
+
+        /// <summary>
+        /// Recalculates the origin point based on the axis mode.
+        /// </summary>
+        private void CalculateOrigin()
+        {
+            switch (AxisMode)
+            {
+                case AxisDisplayMode.BottomLeft:
+                    _origin = new Point(0, ActualHeight);
+                    break;
+                case AxisDisplayMode.Centered:
+                    _origin = new Point(ActualWidth / 2, ActualHeight / 2);
+                    break;
+                default:
+                    _origin = new Point(0, ActualHeight);
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Centers the graph programmatically for centered axis mode.
+        /// </summary>
+        private void CenterGraph()
+        {
+            if (AxisMode == AxisDisplayMode.Centered)
+            {
+                _offsetX = 0;
+                _offsetY = 0;
+            }
+        }
+
+        /// <summary>
+        /// Handles the canvas size change event.
+        /// </summary>
+        private void OnCanvasSizeChanged()
+        {
+            CalculateOrigin();
+            CenterGraph();
+            DrawGraph();
         }
 
         /// <summary>
@@ -231,26 +299,18 @@ namespace CustomControlsWPF
                         (byte)random.Next(0, 256))));
             }
 
-            double maxX = validLines.SelectMany(line => line).Max(p => p.X);
-            double maxY = validLines.SelectMany(line => line).Max(p => p.Y);
-
-            if (maxX == 0 || maxY == 0)
-                return;
-
-            double step = Math.Min(canvasWidth / maxX, canvasHeight / maxY) * _scale;
+            double step = BaseStep * _scale;
 
             if (ShowGrid)
             {
-                DrawGrid(canvasWidth, canvasHeight, step, step, maxX, maxY);
+                DrawGrid(canvasWidth, canvasHeight, step);
             }
 
-            DrawAxes(canvasWidth, canvasHeight, step, maxX, maxY);
+            DrawAxes(canvasWidth, canvasHeight, step);
 
-            for (int i = 0; i < validLines.Count; i++)
+            foreach (var line in validLines)
             {
-                var line = validLines[i];
-                var color = _lineColors[i];
-
+                var color = _lineColors[validLines.IndexOf(line)];
                 var polyline = new Polyline
                 {
                     Stroke = color,
@@ -259,9 +319,9 @@ namespace CustomControlsWPF
 
                 foreach (var point in line)
                 {
-                    double x = point.X * step + _offsetX;
-                    double y = canvasHeight - point.Y * step + _offsetY;
-                    polyline.Points.Add(new System.Windows.Point(x, y));
+                    double x = _origin.X + point.X * step + _offsetX;
+                    double y = _origin.Y - point.Y * step + _offsetY;
+                    polyline.Points.Add(new Point(x, y));
 
                     var ellipse = new Ellipse
                     {
@@ -290,15 +350,16 @@ namespace CustomControlsWPF
         /// </summary>
         /// <param name="canvasWidth">The width of the canvas.</param>
         /// <param name="canvasHeight">The height of the canvas.</param>
-        /// <param name="stepX">The horizontal step size.</param>
-        /// <param name="stepY">The vertical step size.</param>
-        /// <param name="maxX">The maximum X value.</param>
-        /// <param name="maxY">The maximum Y value.</param>
-        private void DrawGrid(double canvasWidth, double canvasHeight, double stepX, double stepY, double maxX, double maxY)
+        /// <param name="step">The step size for the grid.</param>
+        private void DrawGrid(double canvasWidth, double canvasHeight, double step)
         {
-            for (int i = 0; i <= maxX; i++)
+            // Calculate the starting points for grid lines
+            double startX = (_origin.X + _offsetX) % step;
+            double startY = (_origin.Y + _offsetY) % step;
+
+            // Draw vertical grid lines and X-axis labels
+            for (double x = startX; x < canvasWidth; x += step)
             {
-                double x = i * stepX + _offsetX;
                 var line = new Line
                 {
                     X1 = x,
@@ -310,19 +371,21 @@ namespace CustomControlsWPF
                 };
                 this.Children.Add(line);
 
+                // Add X-axis labels
+                int xLabel = (int)((x - _origin.X - _offsetX) / step);
                 var label = new TextBlock
                 {
-                    Text = i.ToString(),
+                    Text = xLabel.ToString(),
                     Foreground = Brushes.Black
                 };
                 Canvas.SetLeft(label, x + 2);
-                Canvas.SetTop(label, canvasHeight - 20);
+                Canvas.SetTop(label, _origin.Y + _offsetY + 2);
                 this.Children.Add(label);
             }
 
-            for (int i = 0; i <= maxY; i++)
+            // Draw horizontal grid lines and Y-axis labels
+            for (double y = startY; y < canvasHeight; y += step)
             {
-                double y = canvasHeight - i * stepY + _offsetY;
                 var line = new Line
                 {
                     X1 = 0,
@@ -334,74 +397,77 @@ namespace CustomControlsWPF
                 };
                 this.Children.Add(line);
 
+                // Add Y-axis labels
+                int yLabel = (int)((_origin.Y + _offsetY - y) / step);
                 var label = new TextBlock
                 {
-                    Text = i.ToString(),
+                    Text = yLabel.ToString(),
                     Foreground = Brushes.Black
                 };
-                Canvas.SetLeft(label, 2);
+                Canvas.SetLeft(label, _origin.X + _offsetX + 2);
                 Canvas.SetTop(label, y - 10);
                 this.Children.Add(label);
             }
+
+            // Draw X-axis
+            var xAxis = new Line
+            {
+                X1 = 0,
+                Y1 = _origin.Y + _offsetY,
+                X2 = canvasWidth,
+                Y2 = _origin.Y + _offsetY,
+                Stroke = Brushes.Black,
+                StrokeThickness = 2
+            };
+            this.Children.Add(xAxis);
+
+            // Draw Y-axis
+            var yAxis = new Line
+            {
+                X1 = _origin.X + _offsetX,
+                Y1 = 0,
+                X2 = _origin.X + _offsetX,
+                Y2 = canvasHeight,
+                Stroke = Brushes.Black,
+                StrokeThickness = 2
+            };
+            this.Children.Add(yAxis);
         }
+
+
+
 
         /// <summary>
         /// Draws the axes based on the current axis mode.
         /// </summary>
-        private void DrawAxes(double canvasWidth, double canvasHeight, double step, double maxX, double maxY)
+        /// <param name="canvasWidth">The width of the canvas.</param>
+        /// <param name="canvasHeight">The height of the canvas.</param>
+        /// <param name="step">The step size for the grid.</param>
+        private void DrawAxes(double canvasWidth, double canvasHeight, double step)
         {
-            if (AxisMode == AxisDisplayMode.BottomLeft)
+            // Draw X-axis
+            var xAxis = new Line
             {
-                // Draw X-axis
-                var xAxis = new Line
-                {
-                    X1 = 0,
-                    Y1 = canvasHeight - _offsetY,
-                    X2 = canvasWidth,
-                    Y2 = canvasHeight - _offsetY,
-                    Stroke = Brushes.Black,
-                    StrokeThickness = 2
-                };
-                this.Children.Add(xAxis);
+                X1 = 0,
+                Y1 = _origin.Y + _offsetY,
+                X2 = canvasWidth,
+                Y2 = _origin.Y + _offsetY,
+                Stroke = Brushes.Black,
+                StrokeThickness = 2
+            };
+            this.Children.Add(xAxis);
 
-                // Draw Y-axis
-                var yAxis = new Line
-                {
-                    X1 = _offsetX,
-                    Y1 = 0,
-                    X2 = _offsetX,
-                    Y2 = canvasHeight,
-                    Stroke = Brushes.Black,
-                    StrokeThickness = 2
-                };
-                this.Children.Add(yAxis);
-            }
-            else if (AxisMode == AxisDisplayMode.Centered)
+            // Draw Y-axis
+            var yAxis = new Line
             {
-                // Draw X-axis
-                var xAxis = new Line
-                {
-                    X1 = 0,
-                    Y1 = canvasHeight / 2 - _offsetY,
-                    X2 = canvasWidth,
-                    Y2 = canvasHeight / 2 - _offsetY,
-                    Stroke = Brushes.Black,
-                    StrokeThickness = 2
-                };
-                this.Children.Add(xAxis);
-
-                // Draw Y-axis
-                var yAxis = new Line
-                {
-                    X1 = canvasWidth / 2 + _offsetX,
-                    Y1 = 0,
-                    X2 = canvasWidth / 2 + _offsetX,
-                    Y2 = canvasHeight,
-                    Stroke = Brushes.Black,
-                    StrokeThickness = 2
-                };
-                this.Children.Add(yAxis);
-            }
+                X1 = _origin.X + _offsetX,
+                Y1 = 0,
+                X2 = _origin.X + _offsetX,
+                Y2 = canvasHeight,
+                Stroke = Brushes.Black,
+                StrokeThickness = 2
+            };
+            this.Children.Add(yAxis);
         }
 
         /// <summary>
@@ -410,9 +476,10 @@ namespace CustomControlsWPF
         /// <param name="position">The current mouse position.</param>
         private void UpdateCrosshair(Point position)
         {
-            double step = Math.Min(this.ActualWidth / (Lines.FirstOrDefault()?.Max(p => p.X) ?? 1), this.ActualHeight / (Lines.FirstOrDefault()?.Max(p => p.Y) ?? 1)) * _scale;
-            double realX = Math.Round((position.X - _offsetX) / step, 2);
-            double realY = Math.Round((this.ActualHeight - position.Y - _offsetY) / step, 2);
+            double step = BaseStep * _scale;
+
+            double realX = Math.Round((position.X - _origin.X - _offsetX) / step, 2);
+            double realY = Math.Round((-position.Y + _origin.Y + _offsetY) / step, 2);
 
             _horizontalLine.X1 = 0;
             _horizontalLine.X2 = this.ActualWidth;
@@ -485,14 +552,13 @@ namespace CustomControlsWPF
         /// </summary>
         private void OnMouseWheel(object sender, MouseWheelEventArgs e)
         {
-            var zoomFactor = 1.2; // Увеличим фактор масштабирования для большего эффекта
             if (e.Delta > 0)
             {
-                _scale *= zoomFactor;
+                _scale *= 1.1;
             }
             else
             {
-                _scale /= zoomFactor;
+                _scale /= 1.1;
             }
 
             DrawGraph();
