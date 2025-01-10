@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
@@ -13,16 +14,44 @@ namespace CustomControlsWPF
     /// </summary>
     public class GraphCanvas : Canvas
     {
-        #region Fields
+        #region Поля
 
         /// <summary>
         /// Stores the colors of the lines.
         /// </summary>
         private List<Brush> _lineColors = new List<Brush>();
 
+        /// <summary>
+        /// Current scale factor.
+        /// </summary>
+        private double _scale = 1.0;
+
+        /// <summary>
+        /// Current offset for panning.
+        /// </summary>
+        private double _offsetX = 0;
+        private double _offsetY = 0;
+
+        /// <summary>
+        /// Variables for dragging the graph.
+        /// </summary>
+        private bool _isDragging = false;
+        private Point _lastMousePosition;
+
+        /// <summary>
+        /// Crosshair lines.
+        /// </summary>
+        private Line _horizontalLine;
+        private Line _verticalLine;
+
+        /// <summary>
+        /// Text block for displaying coordinates.
+        /// </summary>
+        private TextBlock _coordinatesText;
+
         #endregion
 
-        #region Dependency Properties
+        #region Свойства зависимостей
 
         /// <summary>
         /// Gets or sets the lines to be drawn.
@@ -106,7 +135,7 @@ namespace CustomControlsWPF
 
         #endregion
 
-        #region Constructors
+        #region Конструктор
 
         /// <summary>
         /// Initializes a new instance of the <see cref="GraphCanvas"/> class.
@@ -114,11 +143,25 @@ namespace CustomControlsWPF
         public GraphCanvas()
         {
             this.SizeChanged += (s, e) => DrawGraph();
+            this.MouseMove += OnMouseMove;
+            this.MouseWheel += OnMouseWheel;
+            this.MouseDown += OnMouseDown;
+            this.MouseUp += OnMouseUp;
+
+            // Initialize crosshair and coordinate text
+            _horizontalLine = new Line { Stroke = Brushes.Black, StrokeThickness = 1, Visibility = Visibility.Hidden };
+            _verticalLine = new Line { Stroke = Brushes.Black, StrokeThickness = 1, Visibility = Visibility.Hidden };
+
+            _coordinatesText = new TextBlock { Foreground = Brushes.Black, Visibility = Visibility.Hidden };
+
+            this.Children.Add(_horizontalLine);
+            this.Children.Add(_verticalLine);
+            this.Children.Add(_coordinatesText);
         }
 
         #endregion
 
-        #region Methods
+        #region Методы
 
         /// <summary>
         /// Handles changes to the Lines property.
@@ -155,16 +198,13 @@ namespace CustomControlsWPF
             double canvasWidth = this.ActualWidth;
             double canvasHeight = this.ActualHeight;
 
-            // Ensure the canvas has valid size and data
             if (canvasWidth == 0 || canvasHeight == 0 || Lines == null || !Lines.Any())
                 return;
 
-            // Filter out empty or null lines
             var validLines = Lines.Where(line => line != null && line.Any()).ToList();
             if (!validLines.Any())
                 return;
 
-            // Ensure colors are generated for all lines
             var random = new Random();
             while (_lineColors.Count < validLines.Count)
             {
@@ -175,24 +215,19 @@ namespace CustomControlsWPF
                         (byte)random.Next(0, 256))));
             }
 
-            // Find maximum X and Y values
             double maxX = validLines.SelectMany(line => line).Max(p => p.X);
             double maxY = validLines.SelectMany(line => line).Max(p => p.Y);
 
-            // Avoid division by zero
             if (maxX == 0 || maxY == 0)
                 return;
 
-            double scaleX = canvasWidth / maxX;
-            double scaleY = canvasHeight / maxY;
+            double step = Math.Min(canvasWidth / maxX, canvasHeight / maxY) * _scale;
 
-            // Draw the grid if enabled
             if (ShowGrid)
             {
-                DrawGrid(canvasWidth, canvasHeight, scaleX, scaleY);
+                DrawGrid(canvasWidth, canvasHeight, step, step, maxX, maxY);
             }
 
-            // Draw each line
             for (int i = 0; i < validLines.Count; i++)
             {
                 var line = validLines[i];
@@ -206,11 +241,10 @@ namespace CustomControlsWPF
 
                 foreach (var point in line)
                 {
-                    double x = point.X * scaleX;
-                    double y = canvasHeight - point.Y * scaleY;
+                    double x = point.X * step + _offsetX;
+                    double y = canvasHeight - point.Y * step + _offsetY;
                     polyline.Points.Add(new System.Windows.Point(x, y));
 
-                    // Draw the point
                     var ellipse = new Ellipse
                     {
                         Width = PointSize,
@@ -224,6 +258,13 @@ namespace CustomControlsWPF
 
                 this.Children.Add(polyline);
             }
+
+            if (!_horizontalLine.IsLoaded && !_verticalLine.IsLoaded)
+            {
+                this.Children.Add(_horizontalLine);
+                this.Children.Add(_verticalLine);
+                this.Children.Add(_coordinatesText);
+            }
         }
 
         /// <summary>
@@ -231,15 +272,15 @@ namespace CustomControlsWPF
         /// </summary>
         /// <param name="canvasWidth">The width of the canvas.</param>
         /// <param name="canvasHeight">The height of the canvas.</param>
-        /// <param name="scaleX">The horizontal scaling factor.</param>
-        /// <param name="scaleY">The vertical scaling factor.</param>
-        private void DrawGrid(double canvasWidth, double canvasHeight, double scaleX, double scaleY)
+        /// <param name="stepX">The horizontal step size.</param>
+        /// <param name="stepY">The vertical step size.</param>
+        /// <param name="maxX">The maximum X value.</param>
+        /// <param name="maxY">The maximum Y value.</param>
+        private void DrawGrid(double canvasWidth, double canvasHeight, double stepX, double stepY, double maxX, double maxY)
         {
-            double stepX = canvasWidth / 10;
-            double stepY = canvasHeight / 10;
-
-            for (double x = 0; x <= canvasWidth; x += stepX)
+            for (int i = 0; i <= maxX; i++)
             {
+                double x = i * stepX + _offsetX;
                 var line = new Line
                 {
                     X1 = x,
@@ -250,10 +291,20 @@ namespace CustomControlsWPF
                     StrokeThickness = 1
                 };
                 this.Children.Add(line);
+
+                var label = new TextBlock
+                {
+                    Text = i.ToString(),
+                    Foreground = Brushes.Black
+                };
+                Canvas.SetLeft(label, x + 2);
+                Canvas.SetTop(label, canvasHeight - 20);
+                this.Children.Add(label);
             }
 
-            for (double y = 0; y <= canvasHeight; y += stepY)
+            for (int i = 0; i <= maxY; i++)
             {
+                double y = canvasHeight - i * stepY + _offsetY;
                 var line = new Line
                 {
                     X1 = 0,
@@ -264,38 +315,100 @@ namespace CustomControlsWPF
                     StrokeThickness = 1
                 };
                 this.Children.Add(line);
-            }
 
-            if (ShowTicks)
+                var label = new TextBlock
+                {
+                    Text = i.ToString(),
+                    Foreground = Brushes.Black
+                };
+                Canvas.SetLeft(label, 2);
+                Canvas.SetTop(label, y - 10);
+                this.Children.Add(label);
+            }
+        }
+
+        /// <summary>
+        /// Handles mouse movement to display crosshair and coordinates.
+        /// </summary>
+        private void OnMouseMove(object sender, MouseEventArgs e)
+        {
+            var position = e.GetPosition(this);
+
+            if (_isDragging)
             {
-                for (double x = 0; x <= canvasWidth; x += stepX)
-                {
-                    var tick = new Line
-                    {
-                        X1 = x,
-                        Y1 = canvasHeight - 5,
-                        X2 = x,
-                        Y2 = canvasHeight + 5,
-                        Stroke = Brushes.Black,
-                        StrokeThickness = 1
-                    };
-                    this.Children.Add(tick);
-                }
+                var deltaX = position.X - _lastMousePosition.X;
+                var deltaY = position.Y - _lastMousePosition.Y;
 
-                for (double y = 0; y <= canvasHeight; y += stepY)
-                {
-                    var tick = new Line
-                    {
-                        X1 = -5,
-                        Y1 = y,
-                        X2 = 5,
-                        Y2 = y,
-                        Stroke = Brushes.Black,
-                        StrokeThickness = 1
-                    };
-                    this.Children.Add(tick);
-                }
+                _offsetX += deltaX;
+                _offsetY += deltaY;
+
+                _lastMousePosition = position;
+                DrawGraph();
+                return;
             }
+
+            double realX = Math.Round((position.X - _offsetX) / (this.ActualWidth / (Lines.FirstOrDefault()?.Max(p => p.X) ?? 1)) / _scale, 2);
+            double realY = Math.Round((this.ActualHeight - position.Y - _offsetY) / (this.ActualHeight / (Lines.FirstOrDefault()?.Max(p => p.Y) ?? 1)) / _scale, 2);
+
+            _horizontalLine.X1 = 0;
+            _horizontalLine.X2 = this.ActualWidth;
+            _horizontalLine.Y1 = position.Y;
+            _horizontalLine.Y2 = position.Y;
+            _horizontalLine.Visibility = Visibility.Visible;
+
+            _verticalLine.X1 = position.X;
+            _verticalLine.X2 = position.X;
+            _verticalLine.Y1 = 0;
+            _verticalLine.Y2 = this.ActualHeight;
+            _verticalLine.Visibility = Visibility.Visible;
+
+            _coordinatesText.Text = $"X: {realX:F2}, Y: {realY:F2}";
+            Canvas.SetLeft(_coordinatesText, position.X + 10);
+            Canvas.SetTop(_coordinatesText, position.Y + 10);
+            _coordinatesText.Visibility = Visibility.Visible;
+        }
+
+        /// <summary>
+        /// Handles mouse down to start dragging the graph.
+        /// </summary>
+        private void OnMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.LeftButton == MouseButtonState.Pressed)
+            {
+                _isDragging = true;
+                _lastMousePosition = e.GetPosition(this);
+                this.CaptureMouse();
+            }
+        }
+
+        /// <summary>
+        /// Handles mouse up to stop dragging the graph.
+        /// </summary>
+        private void OnMouseUp(object sender, MouseButtonEventArgs e)
+        {
+            if (_isDragging)
+            {
+                _isDragging = false;
+                this.ReleaseMouseCapture();
+            }
+        }
+
+        /// <summary>
+        /// Handles mouse wheel events to zoom in or out.
+        /// </summary>
+        private void OnMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            var zoomFactor = 1.2; // Увеличим фактор масштабирования для большего эффекта
+            if (e.Delta > 0)
+            {
+                _scale *= zoomFactor;
+            }
+            else
+            {
+                _scale /= zoomFactor;
+            }
+
+            DrawGraph();
         }
 
         #endregion

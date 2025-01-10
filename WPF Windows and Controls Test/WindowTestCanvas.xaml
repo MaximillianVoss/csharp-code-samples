@@ -7,10 +7,9 @@
     xmlns:CustomControlsWPF="clr-namespace:CustomControlsWPF;assembly=CustomControlsWPF"
     x:Class="WPF_Windows_and_Controls_Test.WindowTestCanvas"
     mc:Ignorable="d"
-    Title="WindowTestCanvas" Height="450" Width="800">
+    Title="WindowTestCanvas" Height="800" Width="800">
     <Grid>
         <CustomControlsWPF:GraphCanvas x:Name="TestGraphCanvas"
-                               Height="400"
                                LineThickness="2"
                                PointSize="5"
                                ShowGrid="True"

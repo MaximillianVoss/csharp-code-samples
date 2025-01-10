@@ -16,6 +16,7 @@ namespace WPF_Windows_and_Controls_Test
         {
             new Point(0, 0),
             new Point(1, 1),
+            new Point(1.5, 1.5),
             new Point(2, 4),
             new Point(3, 9)
         },
