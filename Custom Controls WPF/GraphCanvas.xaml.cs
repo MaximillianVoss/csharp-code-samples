@@ -133,6 +133,22 @@ namespace CustomControlsWPF
                 typeof(GraphCanvas),
                 new PropertyMetadata(true, OnVisualPropertyChanged));
 
+        /// <summary>
+        /// Gets or sets the axis display mode.
+        /// </summary>
+        public AxisDisplayMode AxisMode
+        {
+            get => (AxisDisplayMode)GetValue(AxisModeProperty);
+            set => SetValue(AxisModeProperty, value);
+        }
+
+        public static readonly DependencyProperty AxisModeProperty =
+            DependencyProperty.Register(
+                "AxisMode",
+                typeof(AxisDisplayMode),
+                typeof(GraphCanvas),
+                new PropertyMetadata(AxisDisplayMode.BottomLeft, OnVisualPropertyChanged));
+
         #endregion
 
         #region Конструктор
@@ -227,6 +243,8 @@ namespace CustomControlsWPF
             {
                 DrawGrid(canvasWidth, canvasHeight, step, step, maxX, maxY);
             }
+
+            DrawAxes(canvasWidth, canvasHeight, step, maxX, maxY);
 
             for (int i = 0; i < validLines.Count; i++)
             {
@@ -328,6 +346,93 @@ namespace CustomControlsWPF
         }
 
         /// <summary>
+        /// Draws the axes based on the current axis mode.
+        /// </summary>
+        private void DrawAxes(double canvasWidth, double canvasHeight, double step, double maxX, double maxY)
+        {
+            if (AxisMode == AxisDisplayMode.BottomLeft)
+            {
+                // Draw X-axis
+                var xAxis = new Line
+                {
+                    X1 = 0,
+                    Y1 = canvasHeight - _offsetY,
+                    X2 = canvasWidth,
+                    Y2 = canvasHeight - _offsetY,
+                    Stroke = Brushes.Black,
+                    StrokeThickness = 2
+                };
+                this.Children.Add(xAxis);
+
+                // Draw Y-axis
+                var yAxis = new Line
+                {
+                    X1 = _offsetX,
+                    Y1 = 0,
+                    X2 = _offsetX,
+                    Y2 = canvasHeight,
+                    Stroke = Brushes.Black,
+                    StrokeThickness = 2
+                };
+                this.Children.Add(yAxis);
+            }
+            else if (AxisMode == AxisDisplayMode.Centered)
+            {
+                // Draw X-axis
+                var xAxis = new Line
+                {
+                    X1 = 0,
+                    Y1 = canvasHeight / 2 - _offsetY,
+                    X2 = canvasWidth,
+                    Y2 = canvasHeight / 2 - _offsetY,
+                    Stroke = Brushes.Black,
+                    StrokeThickness = 2
+                };
+                this.Children.Add(xAxis);
+
+                // Draw Y-axis
+                var yAxis = new Line
+                {
+                    X1 = canvasWidth / 2 + _offsetX,
+                    Y1 = 0,
+                    X2 = canvasWidth / 2 + _offsetX,
+                    Y2 = canvasHeight,
+                    Stroke = Brushes.Black,
+                    StrokeThickness = 2
+                };
+                this.Children.Add(yAxis);
+            }
+        }
+
+        /// <summary>
+        /// Updates and redraws the crosshair and coordinates text.
+        /// </summary>
+        /// <param name="position">The current mouse position.</param>
+        private void UpdateCrosshair(Point position)
+        {
+            double step = Math.Min(this.ActualWidth / (Lines.FirstOrDefault()?.Max(p => p.X) ?? 1), this.ActualHeight / (Lines.FirstOrDefault()?.Max(p => p.Y) ?? 1)) * _scale;
+            double realX = Math.Round((position.X - _offsetX) / step, 2);
+            double realY = Math.Round((this.ActualHeight - position.Y - _offsetY) / step, 2);
+
+            _horizontalLine.X1 = 0;
+            _horizontalLine.X2 = this.ActualWidth;
+            _horizontalLine.Y1 = position.Y;
+            _horizontalLine.Y2 = position.Y;
+            _horizontalLine.Visibility = Visibility.Visible;
+
+            _verticalLine.X1 = position.X;
+            _verticalLine.X2 = position.X;
+            _verticalLine.Y1 = 0;
+            _verticalLine.Y2 = this.ActualHeight;
+            _verticalLine.Visibility = Visibility.Visible;
+
+            _coordinatesText.Text = $"X: {realX:F2}, Y: {realY:F2}";
+            Canvas.SetLeft(_coordinatesText, position.X + 10);
+            Canvas.SetTop(_coordinatesText, position.Y + 10);
+            _coordinatesText.Visibility = Visibility.Visible;
+        }
+
+        /// <summary>
         /// Handles mouse movement to display crosshair and coordinates.
         /// </summary>
         private void OnMouseMove(object sender, MouseEventArgs e)
@@ -347,25 +452,7 @@ namespace CustomControlsWPF
                 return;
             }
 
-            double realX = Math.Round((position.X - _offsetX) / (this.ActualWidth / (Lines.FirstOrDefault()?.Max(p => p.X) ?? 1)) / _scale, 2);
-            double realY = Math.Round((this.ActualHeight - position.Y - _offsetY) / (this.ActualHeight / (Lines.FirstOrDefault()?.Max(p => p.Y) ?? 1)) / _scale, 2);
-
-            _horizontalLine.X1 = 0;
-            _horizontalLine.X2 = this.ActualWidth;
-            _horizontalLine.Y1 = position.Y;
-            _horizontalLine.Y2 = position.Y;
-            _horizontalLine.Visibility = Visibility.Visible;
-
-            _verticalLine.X1 = position.X;
-            _verticalLine.X2 = position.X;
-            _verticalLine.Y1 = 0;
-            _verticalLine.Y2 = this.ActualHeight;
-            _verticalLine.Visibility = Visibility.Visible;
-
-            _coordinatesText.Text = $"X: {realX:F2}, Y: {realY:F2}";
-            Canvas.SetLeft(_coordinatesText, position.X + 10);
-            Canvas.SetTop(_coordinatesText, position.Y + 10);
-            _coordinatesText.Visibility = Visibility.Visible;
+            UpdateCrosshair(position);
         }
 
         /// <summary>
@@ -409,8 +496,28 @@ namespace CustomControlsWPF
             }
 
             DrawGraph();
+
+            // Update the crosshair after zoom
+            var mousePosition = Mouse.GetPosition(this);
+            UpdateCrosshair(mousePosition);
         }
 
         #endregion
+    }
+
+    /// <summary>
+    /// Enumeration for axis display modes.
+    /// </summary>
+    public enum AxisDisplayMode
+    {
+        /// <summary>
+        /// Axes at the bottom and left.
+        /// </summary>
+        BottomLeft,
+
+        /// <summary>
+        /// Axes centered in the canvas.
+        /// </summary>
+        Centered
     }
 }

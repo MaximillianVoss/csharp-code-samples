@@ -10,6 +10,7 @@
     Title="WindowTestCanvas" Height="800" Width="800">
     <Grid>
         <CustomControlsWPF:GraphCanvas x:Name="TestGraphCanvas"
+                               AxisMode="Centered"
                                LineThickness="2"
                                PointSize="5"
                                ShowGrid="True"
