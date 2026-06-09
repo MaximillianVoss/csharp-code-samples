@@ -72,20 +72,21 @@ namespace Windows_ASP.NET.Classes
             {
                 var subItems = value.Split('?').ToList();
                 if (subItems.Count > 2)
-                    throw new Exception("В строке запроса не может быть несколько знаков '?'");
-                if (subItems.Count == 0)
                 {
-                    this.urlBase = value;
+                    throw new Exception("В строке запроса не может быть несколько знаков '?'");
                 }
+
+                this.urlBase = subItems[0];
                 if (subItems.Count == 2)
                 {
-                    this.urlBase = subItems[0];
-                    var paramsStr = subItems[1].Split('&').ToList();
+                    var paramsStr = subItems[1].Split(new[] { '&' }, StringSplitOptions.RemoveEmptyEntries).ToList();
                     foreach (string item in paramsStr)
+                    {
                         this.Params.Add(new URLParam(item));
+                    }
                 }
             }
-            get => this.UrlBase;
+            get => this.urlBase;
         }
         private List<URLParam> Params
         {
@@ -95,6 +96,11 @@ namespace Windows_ASP.NET.Classes
         {
             get
             {
+                if (this.Params.Count == 0)
+                {
+                    return this.UrlBase;
+                }
+
                 string result = this.UrlBase + "?";
                 foreach (URLParam param in this.Params)
                 {
@@ -127,6 +133,7 @@ namespace Windows_ASP.NET.Classes
         #region Конструкторы/Деструкторы
         public URL(string url)
         {
+            this.Params = new List<URLParam>();
             this.UrlBase = url ?? throw new ArgumentNullException(nameof(url));
         }
         public URL() : this("")
