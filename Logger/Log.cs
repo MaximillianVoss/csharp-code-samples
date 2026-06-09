@@ -1,134 +1,166 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Data;
-using System.Threading;
 
 namespace Logger
 {
-
     #region Логгер сообщений
     /// <summary>
-    /// Лог для отладочных сообщений или событий программы
+    /// Лог для отладочных сообщений или событий программы.
     /// </summary>
     public class Log
     {
-
         #region Поля
         /// <summary>
-        /// Сообщения
+        /// Сообщения.
         /// </summary>
-        private ObservableCollection<LogMessage> messages;
+        private readonly ObservableCollection<LogMessage> messages;
+
         /// <summary>
-        /// Мьютек для контроля коллекции
+        /// Объект синхронизации для доступа к коллекции сообщений.
         /// </summary>
-        Mutex mutex = new Mutex();
+        private readonly object syncRoot = new object();
+
         /// <summary>
-        /// Запоминает, изменялась коллекция или нет
+        /// Запоминает, изменялась коллекция или нет.
         /// </summary>
-        bool isChanged;
+        private bool isChanged;
         #endregion
 
         #region Свойства
         /// <summary>
-        /// Сообщения
+        /// Сообщения.
         /// </summary>
         public ObservableCollection<LogMessage> Messages => this.messages;
+
         /// <summary>
-        /// Таблица с сообщениями
+        /// Таблица с сообщениями.
         /// </summary>
         public DataTable Table => this.ToTable();
+
         /// <summary>
-        /// Получает текущее число сообщений
+        /// Получает текущее число сообщений.
         /// </summary>
-        public int MessagesCount => this.messages == null ? 0 : this.messages.Count;
+        public int MessagesCount => this.messages.Count;
+
         /// <summary>
-        /// Указывает добавлялись ли новые сообщения
+        /// Указывает, добавлялись или удалялись ли сообщения.
         /// </summary>
         public bool IsChanged => this.isChanged;
         #endregion
 
         #region Методы
         /// <summary>
-        /// Добавляет сообщение в лог
+        /// Добавляет сообщение в лог.
         /// </summary>
-        /// <param name="message">сообщение</param>
+        /// <param name="message">Сообщение.</param>
         public void Add(string message)
         {
             if (message == null)
             {
-                throw new Exception("Передано пустое сообщение!");
+                throw new ArgumentNullException(nameof(message), "Передано пустое сообщение.");
             }
-            this.Add(new LogMessage(message, "", MessageType.Message, DateTime.Now));
+
+            this.Add(new LogMessage(message, string.Empty, MessageType.Message, DateTime.Now));
         }
+
         /// <summary>
-        /// Добавляет сообщение указанного типа в лог
+        /// Добавляет сообщение указанного типа в лог.
         /// </summary>
-        /// <param name="message">сообщение</param>
-        /// <param name="messageType">тип</param>
+        /// <param name="message">Сообщение.</param>
+        /// <param name="messageType">Тип.</param>
         public void Add(string message, MessageType messageType)
         {
             this.Add(new LogMessage(text: message, type: messageType));
         }
+
         /// <summary>
-        /// Добавляет сообщения в лог
+        /// Добавляет сообщения в лог.
         /// </summary>
-        /// <param name="messages">сообщения</param>
-        public void Add(List<string> messages)
+        /// <param name="messages">Сообщения.</param>
+        public void Add(IEnumerable<string> messages)
         {
+            if (messages == null)
+            {
+                throw new ArgumentNullException(nameof(messages));
+            }
+
             foreach (string message in messages)
             {
                 this.Add(message);
             }
         }
+
         /// <summary>
-        /// Добавляет сообщения в лог
+        /// Добавляет сообщения в лог.
         /// </summary>
-        /// <param name="messages">сообщения</param>
-        public void Add(List<LogMessage> messages)
+        /// <param name="messages">Сообщения.</param>
+        public void Add(IEnumerable<LogMessage> messages)
         {
+            if (messages == null)
+            {
+                throw new ArgumentNullException(nameof(messages));
+            }
+
             foreach (LogMessage message in messages)
             {
-                this.messages.Add(message);
+                this.Add(message);
             }
         }
+
         /// <summary>
-        /// 
+        /// Добавляет форматированное сообщение.
         /// </summary>
-        /// <param name="format"></param>
-        /// <param name="args"></param>
+        /// <param name="format">Формат.</param>
+        /// <param name="args">Аргументы формата.</param>
         public void Add(string format, params object[] args)
         {
             this.Add(String.Format(format, args));
         }
+
         /// <summary>
-        /// Добавляет сообщение в логДобавляет сообщение в лог
+        /// Добавляет сообщение в лог.
         /// </summary>
-        /// <param name="message">сообщение</param>
+        /// <param name="message">Сообщение.</param>
         public void Add(LogMessage message)
         {
             if (message == null)
             {
-                throw new Exception("Передано пустое сообщение!");
+                throw new ArgumentNullException(nameof(message), "Передано пустое сообщение.");
             }
-            _ = this.mutex.WaitOne();
-            this.messages.Add(message);
-            this.mutex.ReleaseMutex();
+
+            lock (this.syncRoot)
+            {
+                this.messages.Add(message);
+            }
         }
+
         /// <summary>
-        /// Очищает лог
+        /// Очищает лог.
         /// </summary>
         public void Clear()
         {
-            _ = this.mutex.WaitOne();
-            this.messages.Clear();
-            this.mutex.ReleaseMutex();
+            lock (this.syncRoot)
+            {
+                this.messages.Clear();
+            }
         }
+
         /// <summary>
-        /// Получает лог в качестве таблицы
-        /// Столбцы: дата сообщения, текст, описание, тип
+        /// Сбрасывает флаг изменений после обработки новых сообщений.
         /// </summary>
-        /// <returns></returns>
+        public void AcceptChanges()
+        {
+            this.isChanged = false;
+        }
+
+        /// <summary>
+        /// Получает лог в качестве таблицы.
+        /// Столбцы: дата сообщения, текст, описание, тип.
+        /// </summary>
+        /// <returns>Таблица сообщений.</returns>
         public DataTable ToTable()
         {
             var dataTable = new DataTable();
@@ -136,63 +168,56 @@ namespace Logger
             _ = dataTable.Columns.Add("Текст");
             _ = dataTable.Columns.Add("Описание");
             _ = dataTable.Columns.Add("Тип");
-            for (int i = 0; i < this.messages.Count; i++)
+
+            lock (this.syncRoot)
             {
-                _ = dataTable.Rows.Add(new object[] { this.messages[i].CreateDate, this.messages[i].Text, this.messages[i].Description, this.messages[i].type });
+                foreach (LogMessage message in this.messages)
+                {
+                    _ = dataTable.Rows.Add(new object[] { message.CreateDate, message.Text, message.Description, message.Type });
+                }
             }
+
             return dataTable;
         }
         #endregion
 
         #region Конструкторы/Деструкторы
         /// <summary>
-        /// Создает лог с пустыми сообщениями
+        /// Создает лог с пустыми сообщениями.
         /// </summary>
-        public Log()
+        public Log() : this(new ObservableCollection<LogMessage>())
         {
-            this.messages = new ObservableCollection<LogMessage>();
-            this.messages.CollectionChanged += this.messages_CollectionChanged;
         }
+
         /// <summary>
-        /// Создает лог с указанными сообщениями
+        /// Создает лог с указанными сообщениями.
         /// </summary>
-        /// <param name="messages">сообщения</param>
-        public Log(ObservableCollection<LogMessage> messages) : this()
+        /// <param name="messages">Сообщения.</param>
+        public Log(ObservableCollection<LogMessage> messages)
         {
-            this.messages = messages;
+            this.messages = messages ?? throw new ArgumentNullException(nameof(messages));
+            this.messages.CollectionChanged += this.MessagesCollectionChanged;
         }
+
         /// <summary>
-        /// Создает лог с указанными сообщениями
+        /// Создает лог с указанными сообщениями.
         /// </summary>
-        /// <param name="messages">сообщения</param>
-        public Log(List<LogMessage> messages) : this()
+        /// <param name="messages">Сообщения.</param>
+        public Log(List<LogMessage> messages) : this(new ObservableCollection<LogMessage>())
         {
-            foreach (LogMessage message in messages)
-            {
-                this.messages.Add(message);
-            }
+            this.Add(messages);
         }
         #endregion
 
         #region Операторы
-
         #endregion
 
         #region Обработчики событий
-        void messages_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+        private void MessagesCollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
         {
-            //list changed - an item was added.
-            if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add)
-            {
-                //this.isChanged = true;
-            }
-            else
-            {
-                //this.messages.
-            }
+            this.isChanged = true;
         }
         #endregion
-
     }
     #endregion
 }

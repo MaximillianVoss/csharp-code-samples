@@ -10,6 +10,7 @@
     <RootNamespace>Custom_DB</RootNamespace>
     <AssemblyName>Custom DB</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <RuntimeIdentifiers>win</RuntimeIdentifiers>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
   </PropertyGroup>
@@ -49,14 +50,11 @@
     <Compile Include="Классы\Settings.cs" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="DevExpress.Data">
-      <Version>23.2.4</Version>
-    </PackageReference>
     <PackageReference Include="EntityFramework">
-      <Version>6.4.4</Version>
+      <Version>6.5.2</Version>
     </PackageReference>
     <PackageReference Include="System.Text.Json">
-      <Version>8.0.2</Version>
+      <Version>10.0.8</Version>
     </PackageReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

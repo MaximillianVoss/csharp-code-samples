@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.3.32929.385
@@ -37,6 +37,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Custom DB", "Custom DB\Custom DB.csproj", "{A683A618-5E00-412A-9B2D-6313EAFD0408}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WPF Windows and Controls Test", "WPF Windows and Controls Test\WPF Windows and Controls Test.csproj", "{F1F04A66-62C1-47DB-AD1D-FC059F58685F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Base Libraries.Tests", "Base Libraries.Tests\Base Libraries.Tests.csproj", "{27016AD5-13F6-443F-BF51-09EAA55FF969}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -104,6 +106,10 @@ Global
 		{F1F04A66-62C1-47DB-AD1D-FC059F58685F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F1F04A66-62C1-47DB-AD1D-FC059F58685F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F1F04A66-62C1-47DB-AD1D-FC059F58685F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{27016AD5-13F6-443F-BF51-09EAA55FF969}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{27016AD5-13F6-443F-BF51-09EAA55FF969}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{27016AD5-13F6-443F-BF51-09EAA55FF969}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{27016AD5-13F6-443F-BF51-09EAA55FF969}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

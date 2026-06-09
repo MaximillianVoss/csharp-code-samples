@@ -1,4 +1,3 @@
-﻿using DevExpress.Data.Entity;
 using System;
 using System.IO;
 using System.Text.Json;
@@ -26,7 +25,7 @@ namespace Custom_DB.Классы
                 if (this._currentConnectionString != value)
                 {
                     this._currentConnectionString = value;
-                    this.OnCurrentConnectionStringChanged(value.Name);
+                    this.OnCurrentConnectionStringChanged(value?.Name);
                 }
             }
         }
@@ -35,14 +34,17 @@ namespace Custom_DB.Классы
         {
             get => this._userNameWDClient; set => this._userNameWDClient = value;
         }
+
         public string PasswordWDClient
         {
             get => this._passwordWDClient; set => this._passwordWDClient = value;
         }
+
         public string ServerWDClient
         {
             get => this._serverWDClient; set => this._serverWDClient = value;
         }
+
         public string BasePathWDClient
         {
             get => this._basePathWDClient; set => this._basePathWDClient = value;
@@ -77,13 +79,11 @@ namespace Custom_DB.Классы
                     Settings settings = JsonSerializer.Deserialize<Settings>(jsonString);
                     if (settings != null)
                     {
-                        this._currentConnectionString = settings.CurrentConnectionString;
-                        this._userNameWDClient = settings.UserNameWDClient;
-                        this._passwordWDClient = settings.PasswordWDClient;
-                        this._serverWDClient = settings.ServerWDClient;
-                        this._basePathWDClient = settings.BasePathWDClient;
-
-                        this.OnCurrentConnectionStringChanged(this._currentConnectionString?.Name);
+                        this.CurrentConnectionString = settings.CurrentConnectionString;
+                        this.UserNameWDClient = settings.UserNameWDClient;
+                        this.PasswordWDClient = settings.PasswordWDClient;
+                        this.ServerWDClient = settings.ServerWDClient;
+                        this.BasePathWDClient = settings.BasePathWDClient;
                     }
                 }
             }
@@ -120,7 +120,7 @@ namespace Custom_DB.Классы
         #region Обработчики событий
         private void OnCurrentConnectionStringChanged(string newConnectionStringName)
         {
-            CurrentConnectionStringChanged?.Invoke(newConnectionStringName);
+            this.CurrentConnectionStringChanged?.Invoke(newConnectionStringName);
         }
         #endregion
     }

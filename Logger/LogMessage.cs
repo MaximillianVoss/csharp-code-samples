@@ -26,6 +26,14 @@ namespace Logger
             get; set;
         }
         /// <summary>
+        /// Тип сообщения.
+        /// </summary>
+        public MessageType Type
+        {
+            get => this.type;
+            set => this.type = value;
+        }
+        /// <summary>
         /// Дата создания
         /// </summary>
         public DateTime CreateDate
