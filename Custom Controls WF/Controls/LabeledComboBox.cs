@@ -27,6 +27,7 @@ namespace Custom_Controls_WF.Controls
         {
             set
             {
+                this.cbItems.Items.Clear();
                 if (value != null)
                 {
                     foreach (string item in value)
@@ -71,7 +72,7 @@ namespace Custom_Controls_WF.Controls
         {
             set
             {
-                if (value < this.cbItems.Items.Count)
+                if (value >= -1 && value < this.cbItems.Items.Count)
                 {
                     this.cbItems.SelectedIndex = value;
                 }

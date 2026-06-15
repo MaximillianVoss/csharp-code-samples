@@ -105,7 +105,21 @@ namespace Custom_Controls_WF.Controls
             }
         }
 
-        private string _percentageStr => $"{(int)((float)this.Value - this.Minimum) / ((float)this.Maximum - this.Minimum) * 100}%";
+        private float ProgressRatio
+        {
+            get
+            {
+                int range = this.Maximum - this.Minimum;
+                if (range <= 0)
+                {
+                    return 0;
+                }
+
+                return (float)(this.Value - this.Minimum) / range;
+            }
+        }
+
+        private string _percentageStr => $"{(int)(this.ProgressRatio * 100)}%";
 
         private string _currProgressStr => $"{this.Value}/{this.Maximum}";
         #endregion
@@ -125,7 +139,7 @@ namespace Custom_Controls_WF.Controls
 
             if (this.Value > 0)
             {
-                var clip = new Rectangle(rect.X, rect.Y, (int)Math.Round((float)this.Value / this.Maximum * rect.Width), rect.Height);
+                var clip = new Rectangle(rect.X, rect.Y, (int)Math.Round(this.ProgressRatio * rect.Width), rect.Height);
 
                 g.FillRectangle(this._progressColourBrush, clip);
             }
@@ -144,11 +158,15 @@ namespace Custom_Controls_WF.Controls
                 g.DrawString(text, this.TextFont, this._textColourBrush, location);
             }
         }
-        public new void Dispose()
+        protected override void Dispose(bool disposing)
         {
-            this._textColourBrush.Dispose();
-            this._progressColourBrush.Dispose();
-            base.Dispose();
+            if (disposing)
+            {
+                this._textColourBrush.Dispose();
+                this._progressColourBrush.Dispose();
+            }
+
+            base.Dispose(disposing);
         }
         #endregion
 

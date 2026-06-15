@@ -43,11 +43,23 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Classes\Plotter.cs" />
+    <Compile Include="Controls\LabeledCheckBox.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="Controls\LabeledComboBox.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="Controls\LabeledComboBox.Designer.cs">
       <DependentUpon>LabeledComboBox.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\LabeledDateTimePicker.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\LabeledNumericUpDown.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\LabeledPasswordTextBox.cs">
+      <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="Controls\LabeledTextBox.cs">
       <SubType>UserControl</SubType>

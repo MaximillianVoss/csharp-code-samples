@@ -59,6 +59,7 @@
     <Compile Include="Формы\PlotWindow.Designer.cs">
       <DependentUpon>PlotWindow.cs</DependentUpon>
     </Compile>
+    <Compile Include="Тесты\ControlTests.cs" />
     <Compile Include="Тесты\PlotTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
