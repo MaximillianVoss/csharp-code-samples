@@ -48,11 +48,14 @@ namespace ExcelReader.ExcelDocument
         /// <param name="value">значение</param>
         public ExcelField(String title = "", String value = "", string description = "")
         {
-            this.Title = title;
-            this.Value = value;
-            this.Description = description;
+            this.Title = title ?? string.Empty;
+            this.Value = value ?? string.Empty;
+            this.Description = description ?? string.Empty;
         }
-        public ExcelField(ExcelField excelField) : this(title: excelField.Title, value: excelField.Value, description: excelField.Description)
+        public ExcelField(ExcelField excelField) : this(
+            title: (excelField ?? throw new ArgumentNullException(nameof(excelField))).Title,
+            value: excelField.Value,
+            description: excelField.Description)
         {
 
         }

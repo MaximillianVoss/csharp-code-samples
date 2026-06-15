@@ -47,6 +47,11 @@ namespace ExcelReader.ExcelDocument
         /// <param name="field"></param>
         public void Add(ExcelField field)
         {
+            if (field == null)
+            {
+                throw new ArgumentNullException(nameof(field));
+            }
+
             this.Fields.Add(new ExcelField(field));
         }
         /// <summary>
@@ -64,6 +69,11 @@ namespace ExcelReader.ExcelDocument
         /// <param name="field">поле</param>
         public void Remove(ExcelField field)
         {
+            if (field == null)
+            {
+                throw new ArgumentNullException(nameof(field));
+            }
+
             _ = this.Fields.RemoveAll(x => x.Title == field.Title);
         }
         /// <summary>
@@ -77,15 +87,25 @@ namespace ExcelReader.ExcelDocument
 
         public void Set(string fieldName, string value)
         {
+            if (fieldName == null)
+            {
+                throw new ArgumentNullException(nameof(fieldName));
+            }
+
             ExcelField field = this.Fields.FirstOrDefault(x => x.Title == fieldName);
             if (field == null)
             {
                 throw new Exception(String.Format("Указанное поле '{0}' не найдено!", fieldName));
             }
-            field.Value = value;
+            field.Value = value ?? string.Empty;
         }
         public void Set(string fieldName, ExcelField field)
         {
+            if (field == null)
+            {
+                throw new ArgumentNullException(nameof(field));
+            }
+
             this.Set(fieldName, field.Value);
         }
         public ExcelField Get(string fieldName)
@@ -149,10 +169,28 @@ namespace ExcelReader.ExcelDocument
         }
         public ExcelObject(int id, List<ExcelField> fields) : this(id)
         {
-            this.Fields = fields;
+            if (fields == null)
+            {
+                throw new ArgumentNullException(nameof(fields));
+            }
+
+            foreach (ExcelField field in fields)
+            {
+                this.Add(field);
+            }
         }
         public ExcelObject(List<ExcelField> headers, List<string> values) : this()
         {
+            if (headers == null)
+            {
+                throw new ArgumentNullException(nameof(headers));
+            }
+
+            if (values == null)
+            {
+                throw new ArgumentNullException(nameof(values));
+            }
+
             if (values.Count != headers.Count)
             {
                 throw new Exception(

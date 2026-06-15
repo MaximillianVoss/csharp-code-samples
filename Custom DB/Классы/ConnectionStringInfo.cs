@@ -1,9 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
+using System.Data.Entity.Core.EntityClient;
 
 namespace Custom_DB.Классы
 {
@@ -73,10 +69,21 @@ namespace Custom_DB.Классы
         public bool IsValidConnectionString(string connectionString)
         {
             if (string.IsNullOrWhiteSpace(connectionString))
+            {
                 return false;
+            }
 
-            string regexPattern = @"^metadata=res:\/\/\*\/.*\.csdl\|res:\/\/\*\/.*\.ssdl\|res:\/\/\*\/.*\.msl;provider=System\.Data\.SqlClient;provider connection string=""[^""]*""$";
-            return Regex.IsMatch(connectionString, regexPattern);
+            try
+            {
+                var builder = new EntityConnectionStringBuilder(connectionString);
+                return !string.IsNullOrWhiteSpace(builder.Metadata)
+                    && !string.IsNullOrWhiteSpace(builder.Provider)
+                    && !string.IsNullOrWhiteSpace(builder.ProviderConnectionString);
+            }
+            catch (ArgumentException)
+            {
+                return false;
+            }
         }
 
 

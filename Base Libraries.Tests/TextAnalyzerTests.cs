@@ -46,5 +46,25 @@ namespace BaseLibraries.Tests
             Assert.AreEqual("Ключ", table.Columns[0].ColumnName);
             Assert.AreEqual(2, table.Rows.Count);
         }
+
+        [TestMethod]
+        public void GetWordsList_IgnoresEmptyWordFormEntries()
+        {
+            var analyzer = new Analyzer();
+            var wordForms = new Dictionary<string, List<string>>
+            {
+                { "", new List<string> { "ignored" } },
+                { "base", null }
+            };
+
+            Dictionary<string, AnalyzerItem> result = analyzer.GetWordsList(
+                "base ignored",
+                new List<string> { " " },
+                wordForms);
+
+            Assert.IsFalse(result.ContainsKey(string.Empty));
+            Assert.AreEqual(1, result["base"].Occurrences);
+            Assert.AreEqual(1, result["ignored"].Occurrences);
+        }
     }
 }

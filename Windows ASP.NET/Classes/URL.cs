@@ -41,7 +41,10 @@ namespace Windows_ASP.NET.Classes
         /// <param name="str">строка вида TITLE=VALUE</param>
         public URLParam(string str)
         {
-            var items = str.Split('=').ToList();
+            if (str == null)
+                throw new ArgumentNullException(nameof(str));
+
+            var items = str.Split(new[] { '=' }, 2).ToList();
             if (items.Count != 2)
                 throw new Exception("Передана некорректная строка!");
             this.Title = items[0];
@@ -70,6 +73,12 @@ namespace Windows_ASP.NET.Classes
         {
             set
             {
+                if (value == null)
+                {
+                    throw new ArgumentNullException(nameof(value));
+                }
+
+                this.Params.Clear();
                 var subItems = value.Split('?').ToList();
                 if (subItems.Count > 2)
                 {

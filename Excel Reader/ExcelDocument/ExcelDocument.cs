@@ -78,6 +78,11 @@ namespace ExcelReader.ExcelDocument
         /// <exception cref="Exception"></exception>
         public void Add(ExcelObject @object)
         {
+            if (@object == null)
+            {
+                throw new ArgumentNullException(nameof(@object));
+            }
+
             if (this.HeadersCount != @object.FieldsCount)
             {
                 throw new Exception(Common.Strings.Errors.fieldsCountNotEqual);
@@ -90,6 +95,11 @@ namespace ExcelReader.ExcelDocument
         /// <param name="field">поле</param>
         public void Add(ExcelField field)
         {
+            if (field == null)
+            {
+                throw new ArgumentNullException(nameof(field));
+            }
+
             this.Headers.Add(field);
             for (int i = 0; i < this.Rows.Count; i++)
             {
@@ -110,6 +120,11 @@ namespace ExcelReader.ExcelDocument
         /// <param name="field">поле</param>
         public void Remove(ExcelField field)
         {
+            if (field == null)
+            {
+                throw new ArgumentNullException(nameof(field));
+            }
+
             _ = this.Headers.RemoveAll(x => x.Title == field.Title);
             for (int i = 0; i < this.Rows.Count; i++)
             {
@@ -216,6 +231,26 @@ namespace ExcelReader.ExcelDocument
 
         public List<string> ToSQLScript(List<string> dbTableColumnNames, string tableName, int startRowIndex = 0, int limit = 10)
         {
+            if (dbTableColumnNames == null)
+            {
+                throw new ArgumentNullException(nameof(dbTableColumnNames));
+            }
+
+            if (String.IsNullOrWhiteSpace(tableName))
+            {
+                throw new ArgumentException("Не указано имя таблицы.", nameof(tableName));
+            }
+
+            if (startRowIndex < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(startRowIndex));
+            }
+
+            if (limit <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(limit));
+            }
+
             var queries = new List<string>();
             for (int i = startRowIndex; i < this.Rows.Count; i += limit)
             {
@@ -259,14 +294,7 @@ namespace ExcelReader.ExcelDocument
                         if (this.Rows[i + j].IsContainsKey(column))
                         {
                             string cellStrValue = this.Rows[i + j][column].Value;
-                            if (cellStrValue != String.Empty)
-                            {
-                                subValuesStr += String.Format("'{0}',", cellStrValue);
-                            }
-                            else
-                            {
-                                subValuesStr += String.Format("{0},", "NULL");
-                            }
+                            subValuesStr += String.Format("{0},", ToSqlValue(cellStrValue));
                         }
                     }
                     valuesStr += String.Format("({0}),", subValuesStr.Substring(0, subValuesStr.Length - 1));
@@ -285,7 +313,7 @@ namespace ExcelReader.ExcelDocument
 
         public List<string> ToSQLScript(List<string> dbTableColumnNames, int startRowIndex = 0, int limit = 10)
         {
-            return this.ToSQLScript(dbTableColumnNames, this.Title);
+            return this.ToSQLScript(dbTableColumnNames, this.Title, startRowIndex, limit);
         }
         public void Sort(string fieldName = "", bool isAscending = true)
         {
@@ -294,15 +322,17 @@ namespace ExcelReader.ExcelDocument
                 this.Rows.Sort(
                     delegate (ExcelObject l, ExcelObject r)
                     {
-                        if (l[fieldName] == null && l[fieldName] == null)
+                        ExcelField leftField = l[fieldName];
+                        ExcelField rightField = r[fieldName];
+                        if (leftField == null && rightField == null)
                         {
                             return 0;
                         }
-                        else if (l[fieldName] == null)
+                        else if (leftField == null)
                         {
                             return -1;
                         }
-                        else if (r[fieldName] == null)
+                        else if (rightField == null)
                         {
                             return 1;
                         }
@@ -310,11 +340,11 @@ namespace ExcelReader.ExcelDocument
                         {
                             if (isAscending)
                             {
-                                return l[fieldName].Value.CompareTo(r[fieldName].Value);
+                                return leftField.Value.CompareTo(rightField.Value);
                             }
                             else
                             {
-                                return r[fieldName].Value.CompareTo(l[fieldName].Value);
+                                return rightField.Value.CompareTo(leftField.Value);
                             }
                         }
                     });
@@ -324,7 +354,7 @@ namespace ExcelReader.ExcelDocument
                 this.Rows.Sort(
                    delegate (ExcelObject l, ExcelObject r)
                    {
-                       if (l == null && l == null)
+                       if (l == null && r == null)
                        {
                            return 0;
                        }
@@ -346,6 +376,17 @@ namespace ExcelReader.ExcelDocument
                        }
                    });
             }
+        }
+
+        private static string ToSqlValue(string value)
+        {
+            if (String.IsNullOrEmpty(value))
+            {
+                return "NULL";
+            }
+
+            // Экранируем только строковые литералы. Имена таблиц/колонок должны приходить из доверенной схемы.
+            return String.Format("'{0}'", value.Replace("'", "''"));
         }
         #endregion
 

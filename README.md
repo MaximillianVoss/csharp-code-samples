@@ -1,7 +1,7 @@
 # Base CSharp
 
 <!-- repo-metadata:start -->
-<!-- repo-target-name: csharp-basics -->
+<!-- repo-target-name: csharp-code-samples -->
 <!-- repo-topics: csharp, type-lab, learning, dotnet -->
 <!-- repo-description-ru: Учебный набор базовых C#/.NET Framework 4.8 заготовок: консольные утилиты, WinForms/WPF окна и контролы, WebForms-примеры, Excel/CSV parser, logger, text analyzer и вспомогательная работа с БД. -->
 <!-- repo-description-en: Learning-oriented C#/.NET Framework 4.8 sample collection with console helpers, WinForms/WPF windows and controls, WebForms examples, Excel/CSV parsing, logging, text analysis, and database utility code. -->
@@ -67,8 +67,8 @@ Running test DLLs separately is intentional: combined execution of several legac
 
 ## GitHub
 
-Зарезервированное целевое имя репозитория для cleanup/rename pass: `csharp-basics`.
+Каноническое имя репозитория после cleanup/rename pass: `csharp-code-samples`.
 
-Reserved target repository name for the cleanup/rename pass: `csharp-basics`.
+Canonical repository name after the cleanup/rename pass: `csharp-code-samples`.
 
 Topics: `csharp`, `type-lab`, `learning`, `dotnet`.

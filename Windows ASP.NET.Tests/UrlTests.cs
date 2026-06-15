@@ -38,5 +38,23 @@ namespace Windows_ASP.NET.Tests
         {
             Assert.ThrowsException<Exception>(() => new URL("/search?q=csharp?page=2"));
         }
+
+        [TestMethod]
+        public void UrlSetter_ReplacesExistingQueryParams()
+        {
+            var url = new URL("/search?q=csharp");
+
+            url.Url = "/items?page=2";
+
+            Assert.AreEqual("/items?page=2", url.ToString());
+        }
+
+        [TestMethod]
+        public void Constructor_ParsesQueryValueWithEqualsSign()
+        {
+            var url = new URL("/callback?token=a=b");
+
+            Assert.AreEqual("/callback?token=a=b", url.ToString());
+        }
     }
 }

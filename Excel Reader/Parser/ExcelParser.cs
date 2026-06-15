@@ -3,11 +3,11 @@ using ExcelReader.ExcelDocument;
 using Logger;
 using Microsoft.Office.Interop.Excel;
 using System;
-using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
-using System.Threading.Tasks;
 using ED = ExcelReader.ExcelDocument.ExcelDocument;
 namespace ExcelReader.Parser
 {
@@ -21,10 +21,10 @@ namespace ExcelReader.Parser
         private Application xlApp = null;
         private Workbooks workbooks = null;
         private Workbook workbook = null;
-        private Hashtable sheets;
+        private HashSet<string> sheets;
         private int readCells;
         private int totalCells;
-        Log log = new Log();
+        private readonly Log log = new Log();
         #endregion
 
         #region Свойства
@@ -36,30 +36,73 @@ namespace ExcelReader.Parser
         #region Методы
         public void OpenExcel(string path)
         {
-            this.xlApp = new Application();
+            if (String.IsNullOrWhiteSpace(path))
+            {
+                throw new ArgumentException("Не указан путь к Excel-файлу.", nameof(path));
+            }
+
+            if (!File.Exists(path))
+            {
+                throw new FileNotFoundException(Common.Strings.Errors.fileNotFound, path);
+            }
+
+            this.CloseExcel();
+            this.xlApp = new Application { DisplayAlerts = false };
             this.workbooks = this.xlApp.Workbooks;
             this.workbook = this.workbooks.Open(path, ReadOnly: true, IgnoreReadOnlyRecommended: true);
-            this.sheets = new Hashtable();
-            #region Сохраняем имена листов в хэш таблицу
-            foreach (Worksheet sheet in this.workbook.Sheets)
+            this.sheets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            Sheets workbookSheets = null;
+            try
             {
-                this.sheets[sheet.Name] = sheet.Name;
+                workbookSheets = this.workbook.Worksheets;
+                for (int i = 1; i <= workbookSheets.Count; i++)
+                {
+                    Worksheet sheet = null;
+                    try
+                    {
+                        sheet = workbookSheets[i] as Worksheet;
+                        if (sheet != null)
+                        {
+                            _ = this.sheets.Add(sheet.Name);
+                        }
+                    }
+                    finally
+                    {
+                        ReleaseComObject(sheet);
+                    }
+                }
             }
-            #endregion
+            finally
+            {
+                ReleaseComObject(workbookSheets);
+            }
         }
-        public void CloseExcel(string path)
+
+        public void CloseExcel(string path = null)
         {
-            this.workbook.Close(false, path, null); // Close the connection to workbook
-            _ = Marshal.FinalReleaseComObject(this.workbook); // Release unmanaged object references.
-            this.workbook = null;
+            if (this.workbook != null)
+            {
+                this.workbook.Close(false);
+                ReleaseComObject(this.workbook);
+                this.workbook = null;
+            }
 
-            this.workbooks.Close();
-            _ = Marshal.FinalReleaseComObject(this.workbooks);
-            this.workbooks = null;
+            if (this.workbooks != null)
+            {
+                this.workbooks.Close();
+                ReleaseComObject(this.workbooks);
+                this.workbooks = null;
+            }
 
-            this.xlApp.Quit();
-            _ = Marshal.FinalReleaseComObject(this.xlApp);
-            this.xlApp = null;
+            if (this.xlApp != null)
+            {
+                this.xlApp.Quit();
+                ReleaseComObject(this.xlApp);
+                this.xlApp = null;
+            }
+
+            this.sheets = null;
         }
         public string GetCellData(string path, string sheetName, string colName, int rowNumber)
         {
@@ -68,36 +111,66 @@ namespace ExcelReader.Parser
             string value = string.Empty;
             int colNumber = 0;
 
-            if (this.sheets.ContainsValue(sheetName))
+            try
             {
-                var worksheet = this.workbook.Worksheets[sheetName] as Worksheet;
-                Range range = worksheet.UsedRange;
-
-                for (int i = 1; i <= range.Columns.Count; i++)
+                if (this.sheets.Contains(sheetName))
                 {
-                    string colNameValue = Convert.ToString((range.Cells[1, i] as Range).Value2);
-
-                    if (colNameValue.ToLower() == colName.ToLower())
+                    Worksheet worksheet = null;
+                    Range range = null;
+                    try
                     {
-                        colNumber = i;
-                        break;
+                        worksheet = this.workbook.Worksheets[sheetName] as Worksheet;
+                        range = worksheet.UsedRange;
+
+                        for (int i = 1; i <= range.Columns.Count; i++)
+                        {
+                            string colNameValue = this.GetCellData(range, 1, i);
+
+                            if (String.Equals(colNameValue, colName, StringComparison.OrdinalIgnoreCase))
+                            {
+                                colNumber = i;
+                                break;
+                            }
+                        }
+
+                        if (colNumber == 0)
+                        {
+                            throw new ArgumentException($"Столбец '{colName}' не найден.", nameof(colName));
+                        }
+
+                        value = this.GetCellData(range, rowNumber, colNumber);
+                    }
+                    finally
+                    {
+                        ReleaseComObject(range);
+                        ReleaseComObject(worksheet);
                     }
                 }
-
-                value = Convert.ToString((range.Cells[rowNumber, colNumber] as Range).Value2);
-                _ = Marshal.FinalReleaseComObject(worksheet);
             }
-            this.CloseExcel(path);
+            finally
+            {
+                this.CloseExcel(path);
+            }
+
             return value;
         }
         public string GetCellData(Range range, int rowIndex, int columnIndex)
         {
-            var cell = range.Cells[rowIndex, columnIndex] as Range;
-            if (cell != null && cell.Value2 != null)
+            if (range == null)
             {
-                return cell.Value2.ToString();
+                throw new ArgumentNullException(nameof(range));
             }
-            return String.Empty;
+
+            Range cell = null;
+            try
+            {
+                cell = range.Cells[rowIndex, columnIndex] as Range;
+                return Convert.ToString(cell?.Value2) ?? String.Empty;
+            }
+            finally
+            {
+                ReleaseComObject(cell);
+            }
         }
         public ED ParseCsv(string path, char separator = ';', bool isHasHeaders = true, bool isHasFieldsDescription = false)
         {
@@ -108,81 +181,76 @@ namespace ExcelReader.Parser
             }
             try
             {
-                var reader = new StreamReader(path);
-                #region Подсчет прогресса выполнения
-                this.totalCells = System.IO.File.ReadAllLines(path).Length;
-                this.readCells = 0;
-                #endregion
-                for (int i = 0; !reader.EndOfStream; i++)
+                using (var reader = new StreamReader(path))
                 {
-                    var values = reader.ReadLine().Replace("\n", "").Split(separator).ToList();
-                    if (values == null)
-                    {
-                        throw new Exception(Common.Strings.Errors.rowParseErroe);
-                    }
-                    #region Вставка заголовков
-                    if (i == 0)
-                    {
-                        if (isHasHeaders)
-                        {
-                            foreach (string value in values)
-                            {
-                                document.Add(new ExcelField(value));
-                            }
-                        }
-                        else
-                        {
-                            for (int j = 0; j < values.Count; j++)
-                            {
-                                document.Add(new ExcelField(String.Format("Столбец #{0}", j), String.Empty, "Это автоматически сгенерированное название столбца"));
-                            }
-                            document.Add(new ExcelObject(document.Headers, values));
-                        }
-                    }
+                    #region Подсчет прогресса выполнения
+                    this.totalCells = File.ReadLines(path).Count();
+                    this.readCells = 0;
                     #endregion
-                    #region Вставка описаний столбцов
-                    else if (i == 1)
+                    for (int i = 0; !reader.EndOfStream; i++)
                     {
-                        if (isHasFieldsDescription)
+                        string line = reader.ReadLine() ?? string.Empty;
+                        var values = line.Split(separator).ToList();
+                        #region Вставка заголовков
+                        if (i == 0)
                         {
-                            if (values.Count == document.HeadersCount)
+                            if (isHasHeaders)
                             {
-                                for (int j = 0; j < document.HeadersCount; j++)
+                                foreach (string value in values)
                                 {
-                                    document.Headers[j].Description = values[j];
+                                    document.Add(new ExcelField(value));
                                 }
                             }
-                        }
-                        else
-                        {
-                            document.Add(new ExcelObject(document.Headers, values));
-                        }
-                    }
-                    #endregion
-                    #region Вставка обычной строки
-                    else
-                    {
-                        try
-                        {
-                            //замена запятой на точку, если это дробное число
-                            for (int j = 0; j < values.Count; j++)
+                            else
                             {
-                                double f = 0;
-                                if (double.TryParse(values[j], out f))
+                                for (int j = 0; j < values.Count; j++)
                                 {
-                                    values[j] = values[j].Replace(",", ".");
+                                    document.Add(new ExcelField(String.Format("Столбец #{0}", j), String.Empty, "Это автоматически сгенерированное название столбца"));
+                                }
+                                document.Add(new ExcelObject(document.Headers, values));
+                            }
+                        }
+                        #endregion
+                        #region Вставка описаний столбцов
+                        else if (i == 1)
+                        {
+                            if (isHasFieldsDescription)
+                            {
+                                if (values.Count == document.HeadersCount)
+                                {
+                                    for (int j = 0; j < document.HeadersCount; j++)
+                                    {
+                                        document.Headers[j].Description = values[j];
+                                    }
                                 }
                             }
-                            document.Add(new ExcelObject(document.RowsCount, document.Headers, values));
+                            else
+                            {
+                                document.Add(new ExcelObject(document.Headers, values));
+                            }
                         }
-                        catch (Exception ex)
+                        #endregion
+                        #region Вставка обычной строки
+                        else
                         {
-                            this.Log.Add(new LogMessage(String.Format("Документ '{0}' Не удалось считать строку {1}", document.Title, i + 1), ex.Message));
+                            try
+                            {
+                                for (int j = 0; j < values.Count; j++)
+                                {
+                                    values[j] = NormalizeCsvValue(values[j]);
+                                }
+                                document.Add(new ExcelObject(document.RowsCount, document.Headers, values));
+                            }
+                            catch (Exception ex)
+                            {
+                                this.Log.Add(new LogMessage(String.Format("Документ '{0}' Не удалось считать строку {1}", document.Title, i + 1), ex.Message));
+                            }
                         }
+                        #endregion
+                        this.readCells++;
                     }
-                    #endregion
-                    this.readCells++;
                 }
+
                 document.Sort();
             }
             catch (Exception ex)
@@ -195,70 +263,87 @@ namespace ExcelReader.Parser
         {
             var document = new ED(path);
             this.OpenExcel(path);
-            if (this.sheets.ContainsValue(sheetName))
+            try
             {
-                var worksheet = this.workbook.Worksheets[sheetName] as Worksheet;
-                Range range = worksheet.UsedRange;
-                #region Подсчет прогресса выполнения
-                this.totalCells = range.Columns.Count * range.Rows.Count;
-                this.readCells = 0;
-                #endregion
-                #region Запись строк в документ
-                #region Получение заголовков таблицы
-                if (range.Rows.Count > 0)
+                if (this.sheets.Contains(sheetName))
                 {
-
-                    for (int j = 1; j <= range.Columns.Count; j++)
+                    Worksheet worksheet = null;
+                    Range range = null;
+                    try
                     {
-                        if (isHasHeaders)
+                        worksheet = this.workbook.Worksheets[sheetName] as Worksheet;
+                        range = worksheet.UsedRange;
+                        #region Подсчет прогресса выполнения
+                        this.totalCells = range.Columns.Count * range.Rows.Count;
+                        this.readCells = 0;
+                        #endregion
+                        #region Запись строк в документ
+                        #region Получение заголовков таблицы
+                        if (range.Rows.Count > 0)
                         {
-                            document.Add(new ExcelField(this.GetCellData(range, 1, j)));
+
+                            for (int j = 1; j <= range.Columns.Count; j++)
+                            {
+                                if (isHasHeaders)
+                                {
+                                    document.Add(new ExcelField(this.GetCellData(range, 1, j)));
+                                }
+                                else
+                                {
+                                    document.Add(new ExcelField(String.Format("Столбец {0}", j)));
+                                }
+                                this.readCells++;
+                            }
                         }
-                        else
+                        #endregion
+                        // Excel Interop is COM/STA based; reading cells in parallel can hang VSTest and leave Excel.exe alive.
+                        for (int i = 2; i <= range.Rows.Count; i++)
                         {
-                            document.Add(new ExcelField(String.Format("Столбец {0}", j)));
+                            #region Получение описаний столбцов
+                            if (i == 2 && isHasFieldsDescription)
+                            {
+                                if (range.Columns.Count != document.HeadersCount)
+                                {
+                                    throw new Exception(Common.Strings.Errors.headersCountNotMatch);
+                                }
+                                for (int j = 1; j <= range.Columns.Count; j++)
+                                {
+                                    document.Headers[j - 1].Description = this.GetCellData(range, i, j);
+                                    this.readCells++;
+                                }
+                            }
+                            #endregion
+                            #region Вставка обычной строки
+                            else
+                            {
+                                if (range.Columns.Count != document.HeadersCount)
+                                {
+                                    throw new Exception(Common.Strings.Errors.headersCountNotMatch);
+                                }
+                                var @object = new ExcelObject(i - 2);
+                                for (int j = 1; j <= range.Columns.Count; j++)
+                                {
+                                    @object.Add(new ExcelField(document.Headers[j - 1].Title, this.GetCellData(range, i, j), document.Headers[j - 1].Description));
+                                    this.readCells++;
+                                }
+                                document.Add(@object);
+                            }
+                            #endregion
                         }
-                        this.readCells++;
+                        #endregion
+                    }
+                    finally
+                    {
+                        ReleaseComObject(range);
+                        ReleaseComObject(worksheet);
                     }
                 }
-                #endregion
-                _ = Parallel.For(2, range.Rows.Count + 1, i =>
-                {
-                    #region Получение описаний столбцов
-                    if (i == 2 && isHasFieldsDescription)
-                    {
-                        if (range.Columns.Count != document.HeadersCount)
-                        {
-                            throw new Exception(Common.Strings.Errors.headersCountNotMatch);
-                        }
-                        for (int j = 1; j <= range.Columns.Count; j++)
-                        {
-                            document.Headers[j - 1].Description = this.GetCellData(range, i, j);
-                            this.readCells++;
-                        }
-                    }
-                    #endregion
-                    #region Вставка обычной строки
-                    else
-                    {
-                        if (range.Columns.Count != document.HeadersCount)
-                        {
-                            throw new Exception(Common.Strings.Errors.headersCountNotMatch);
-                        }
-                        var @object = new ExcelObject(i - 2);
-                        for (int j = 1; j <= range.Columns.Count; j++)
-                        {
-                            @object.Add(new ExcelField(document.Headers[j - 1].Title, this.GetCellData(range, i, j), document.Headers[j - 1].Description));
-                            this.readCells++;
-                        }
-                        document.Add(@object);
-                    }
-                    #endregion
-                });
-                #endregion
-                _ = Marshal.FinalReleaseComObject(worksheet);
             }
-            this.CloseExcel(path);
+            finally
+            {
+                this.CloseExcel(path);
+            }
+
             document.Sort();
             return document;
         }
@@ -269,13 +354,17 @@ namespace ExcelReader.Parser
             string extension = Path.GetExtension(path);
             try
             {
-                if (extension == Common.Strings.Extensions.csv)
+                if (String.Equals(extension, Common.Strings.Extensions.csv, StringComparison.OrdinalIgnoreCase))
                 {
                     document = this.ParseCsv(path, separator, isHasHeaders, isHasFieldsDescription);
                 }
-                if (extension == Common.Strings.Extensions.xlsx)
+                else if (String.Equals(extension, Common.Strings.Extensions.xlsx, StringComparison.OrdinalIgnoreCase))
                 {
                     document = this.ParseXlsx(path, sheetName, isHasHeaders, isHasFieldsDescription);
+                }
+                else
+                {
+                    this.Log.Add(new LogMessage($"Расширение файла '{extension}' не поддерживается.", type: MessageType.Error));
                 }
             }
             catch (Exception ex)
@@ -283,6 +372,30 @@ namespace ExcelReader.Parser
                 this.Log.Add(ex.Message);
             }
             return document;
+        }
+
+        private static string NormalizeCsvValue(string value)
+        {
+            if (String.IsNullOrWhiteSpace(value))
+            {
+                return value ?? String.Empty;
+            }
+
+            if (Double.TryParse(value, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out _)
+                || Double.TryParse(value, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out _))
+            {
+                return value.Replace(",", ".");
+            }
+
+            return value;
+        }
+
+        private static void ReleaseComObject(object comObject)
+        {
+            if (comObject != null && Marshal.IsComObject(comObject))
+            {
+                _ = Marshal.FinalReleaseComObject(comObject);
+            }
         }
         #endregion
 

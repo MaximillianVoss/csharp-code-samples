@@ -12,7 +12,8 @@ namespace CustomControlsWPF
     public class TableData
     {
         #region Поля
-
+        private ObservableCollection<object> itemsAll = new ObservableCollection<object>();
+        private ObservableCollection<object> sourceItems = new ObservableCollection<object>();
         #endregion
 
         #region Свойства
@@ -55,7 +56,15 @@ namespace CustomControlsWPF
         /// <summary>
         /// Получает или задает коллекцию всех элементов.
         /// </summary>
-        public ObservableCollection<object> ItemsAll { get; set; } = new ObservableCollection<object>();
+        public ObservableCollection<object> ItemsAll
+        {
+            get => this.itemsAll;
+            set
+            {
+                this.itemsAll = value ?? new ObservableCollection<object>();
+                this.sourceItems = new ObservableCollection<object>(this.itemsAll);
+            }
+        }
         #endregion
 
         #region Методы
@@ -69,6 +78,8 @@ namespace CustomControlsWPF
         /// <returns>Коллекция элементов страницы.</returns>
         public IEnumerable GetPage(int pageNumber, int itemsPerPage)
         {
+            ValidatePaging(pageNumber, itemsPerPage);
+
             return this.ItemsAll
                 .Skip((pageNumber - 1) * itemsPerPage)
                 .Take(itemsPerPage)
@@ -92,6 +103,8 @@ namespace CustomControlsWPF
         /// <returns>True, если страница существует, иначе False.</returns>
         public bool HasPage(int pageNumber, int itemsPerPage)
         {
+            ValidatePaging(pageNumber, itemsPerPage);
+
             return this.ItemsAll.Skip((pageNumber - 1) * itemsPerPage).Any();
         }
 
@@ -102,9 +115,14 @@ namespace CustomControlsWPF
         /// <param name="filterCriteria">Условие фильтрации.</param>
         public void ApplyFilter(Predicate<object> filterCriteria)
         {
+            if (filterCriteria == null)
+            {
+                throw new ArgumentNullException(nameof(filterCriteria));
+            }
+
             var filtered = new ObservableCollection<object>();
 
-            foreach (object item in this.ItemsAll)
+            foreach (object item in this.sourceItems)
             {
                 if (filterCriteria(item))
                 {
@@ -112,7 +130,7 @@ namespace CustomControlsWPF
                 }
             }
 
-            this.ItemsAll = filtered;
+            this.itemsAll = filtered;
         }
 
         /// <summary>
@@ -120,8 +138,7 @@ namespace CustomControlsWPF
         /// </summary>
         public void ResetFilter()
         {
-            // В данной реализации фильтрация напрямую меняет ItemsAll.
-            // Если вам нужно восстановить первоначальное состояние, вам придется хранить копию исходной коллекции.
+            this.itemsAll = new ObservableCollection<object>(this.sourceItems);
         }
 
         /// <summary>
@@ -130,13 +147,16 @@ namespace CustomControlsWPF
         /// <param name="items">Коллекция элементов для добавления.</param>
         public void AddRange(IEnumerable items)
         {
-            if (this.ItemsAll == null)
-                this.ItemsAll = new ObservableCollection<object>();
+            if (items == null)
+            {
+                throw new ArgumentNullException(nameof(items));
+            }
+
             foreach (object item in items)
             {
-                this.ItemsAll.Add(item);
+                this.sourceItems.Add(item);
             }
-            // Если нужно сразу сбросить фильтр после добавления элементов:
+
             this.ResetFilter();
         }
 
@@ -147,17 +167,26 @@ namespace CustomControlsWPF
         /// <exception cref="ArgumentException">Вызывается, если <paramref name="newItem"/> не содержит свойства id или если элемент с таким id не найден в коллекции.</exception>
         public void ReplaceItemById(object newItem)
         {
-            // Проверяем, имеет ли объект свойство id
-            System.Reflection.PropertyInfo idProperty = newItem.GetType().GetProperty("id") ?? throw new ArgumentException("Объект не содержит свойства id.");
+            if (newItem == null)
+            {
+                throw new ArgumentNullException(nameof(newItem));
+            }
+
+            System.Reflection.PropertyInfo idProperty = GetIdProperty(newItem.GetType()) ?? throw new ArgumentException("Объект не содержит свойства id.");
 
             // Получаем значение id для нового элемента
             object newId = idProperty.GetValue(newItem) ?? throw new ArgumentException("Значение id не может быть null.");
 
             object itemToReplace = this.ItemsAll.FirstOrDefault(item =>
-                item.GetType().GetProperty("id")?.GetValue(item) == newId) ?? throw new ArgumentException($"Элемент с id = {newId} не найден.");
+                item != null && Equals(GetIdProperty(item.GetType())?.GetValue(item), newId)) ?? throw new ArgumentException($"Элемент с id = {newId} не найден.");
 
             int index = this.ItemsAll.IndexOf(itemToReplace);
             this.ItemsAll[index] = newItem;
+            int sourceIndex = this.sourceItems.IndexOf(itemToReplace);
+            if (sourceIndex >= 0)
+            {
+                this.sourceItems[sourceIndex] = newItem;
+            }
         }
 
         /// <summary>
@@ -165,7 +194,8 @@ namespace CustomControlsWPF
         /// </summary>
         public void Clear()
         {
-            this.ItemsAll.Clear();
+            this.sourceItems.Clear();
+            this.itemsAll.Clear();
         }
 
         /// <summary>
@@ -190,6 +220,11 @@ namespace CustomControlsWPF
         /// <param name="displayColumnNames">Список имен колонок для добавления.</param>
         public void AddDisplayColumns(List<string> displayColumnNames)
         {
+            if (displayColumnNames == null)
+            {
+                throw new ArgumentNullException(nameof(displayColumnNames));
+            }
+
             foreach (string item in displayColumnNames)
                 this.AddDisplayColumn(item);
             //this.DisplayColumnNames = displayColumnNames.Where(c => ColumnNames.Contains(c)).ToList();
@@ -201,6 +236,11 @@ namespace CustomControlsWPF
         /// <param name="displayColumnNames">Список имен колонок для установки.</param>
         public void SetDisplayColumns(List<string> displayColumnNames)
         {
+            if (displayColumnNames == null)
+            {
+                throw new ArgumentNullException(nameof(displayColumnNames));
+            }
+
             this.DisplayColumnNames.Clear();
             this.AddDisplayColumns(displayColumnNames);
         }
@@ -215,6 +255,25 @@ namespace CustomControlsWPF
             {
                 _ = this.DisplayColumnNames.Remove(columnName);
             }
+        }
+
+        private static void ValidatePaging(int pageNumber, int itemsPerPage)
+        {
+            if (pageNumber < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(pageNumber), "Номер страницы должен начинаться с 1.");
+            }
+
+            if (itemsPerPage < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(itemsPerPage), "Размер страницы должен быть положительным.");
+            }
+        }
+
+        private static System.Reflection.PropertyInfo GetIdProperty(Type type)
+        {
+            return type.GetProperties()
+                .FirstOrDefault(p => String.Equals(p.Name, "id", StringComparison.OrdinalIgnoreCase));
         }
         #endregion
 
@@ -235,7 +294,7 @@ namespace CustomControlsWPF
             this.ItemsType = itemsType;
             this.ColumnNames = columnNames ?? throw new ArgumentNullException(nameof(columnNames));
             this.DisplayColumnNames = columnNames.Where(c => this.ColumnNames.Contains(c)).ToList();
-            this.ItemsAll = items;
+            this.ItemsAll = items ?? new ObservableCollection<object>();
         }
 
         /// <summary>
@@ -266,17 +325,10 @@ namespace CustomControlsWPF
 
             // Копирование списка имен колонок
             this.ColumnNames = new List<string>(other.ColumnNames);
+            this.DisplayColumnNames = new List<string>(other.DisplayColumnNames);
 
-            // Копирование элементов. Здесь мы предполагаем, что items - это простой объект и нам не нужна глубокая копия.
-            // Если объекты в списке items сложные, то возможно вам потребуется выполнить глубокое копирование.
-            if (other.ItemsAll != null)
-            {
-                this.ItemsAll = new ObservableCollection<object>(other.ItemsAll);
-            }
-            else
-            {
-                this.ItemsAll = null;
-            }
+            // Копируем ссылки на строки: TableData не знает, как корректно клонировать произвольные модели.
+            this.ItemsAll = new ObservableCollection<object>(other.ItemsAll);
         }
 
         #endregion

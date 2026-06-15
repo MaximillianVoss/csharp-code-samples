@@ -28,6 +28,7 @@ namespace Custom_DB.Классы
 
         #region Свойства
         public Settings Settgins => this.settings;
+        public Settings Settings => this.settings;
         public TContext DB
         {
             get => this.db; private set => this.db = value;
@@ -52,7 +53,6 @@ namespace Custom_DB.Классы
                 }
 
                 this.settings.CurrentConnectionString = value;
-                this.InitDB(true); // Переинициализация БД с новой строкой подключения
             }
         }
 
@@ -67,6 +67,8 @@ namespace Custom_DB.Классы
             {
                 var result = new List<T>();
                 System.Reflection.PropertyInfo[] properties = typeof(T).GetProperties();
+                var ordinals = Enumerable.Range(0, reader.FieldCount)
+                    .ToDictionary(reader.GetName, i => i, StringComparer.OrdinalIgnoreCase);
 
                 while (reader.Read())
                 {
@@ -74,10 +76,10 @@ namespace Custom_DB.Классы
                     foreach (System.Reflection.PropertyInfo property in properties)
                     {
                         string columnName = property.Name.Replace('_', ' ');
-                        if (reader.GetOrdinal(columnName) >= 0 && !reader.IsDBNull(reader.GetOrdinal(columnName)))
+                        if (ordinals.TryGetValue(columnName, out int ordinal) && !reader.IsDBNull(ordinal))
                         {
                             Type convertTo = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
-                            property.SetValue(item, Convert.ChangeType(reader[columnName], convertTo), null);
+                            property.SetValue(item, Convert.ChangeType(reader.GetValue(ordinal), convertTo), null);
                         }
                     }
                     result.Add(item);
@@ -106,6 +108,11 @@ namespace Custom_DB.Классы
         /// </example>
         public List<T> ExecuteSqlQuery<T>(string sqlQuery) where T : class, new()
         {
+            if (String.IsNullOrWhiteSpace(sqlQuery))
+            {
+                throw new ArgumentException("Не указан SQL запрос.", nameof(sqlQuery));
+            }
+
             var entityBuilder = new EntityConnectionStringBuilder(this.CurrentConnectionString.Value);
             string sqlConnectionString = entityBuilder.ProviderConnectionString;
 
@@ -121,6 +128,16 @@ namespace Custom_DB.Классы
 
         public List<object> ExecuteSqlQuery(string sqlQuery, Type entityType)
         {
+            if (String.IsNullOrWhiteSpace(sqlQuery))
+            {
+                throw new ArgumentException("Не указан SQL запрос.", nameof(sqlQuery));
+            }
+
+            if (entityType == null)
+            {
+                throw new ArgumentNullException(nameof(entityType));
+            }
+
             var entityBuilder = new EntityConnectionStringBuilder(this.CurrentConnectionString.Value);
             string sqlConnectionString = entityBuilder.ProviderConnectionString;
             var resultList = new List<object>();
@@ -155,6 +172,11 @@ namespace Custom_DB.Классы
 
         public List<T> ExecuteSqlQuery<T>(string sqlQuery, IEnumerable<SqlParameter> parameters) where T : class, new()
         {
+            if (String.IsNullOrWhiteSpace(sqlQuery))
+            {
+                throw new ArgumentException("Не указан SQL запрос.", nameof(sqlQuery));
+            }
+
             var entityBuilder = new EntityConnectionStringBuilder(this.CurrentConnectionString.Value);
             string sqlConnectionString = entityBuilder.ProviderConnectionString;
 
@@ -188,9 +210,7 @@ namespace Custom_DB.Классы
         /// <param name="newConnectionStringName">Новая строка подключения к БД.</param>
         private void HandleConnectionStringChange(string newConnectionStringName)
         {
-            // Здесь ваш код обработки изменения строки подключения.
-            // Например, вы можете вызвать InitDB или любой другой метод, 
-            // который обновляет вашу базу данных с новой строкой подключения.
+            // Settings сообщает только имя строки подключения; само значение читается из CurrentConnectionString.
             this.InitDB(true);
         }
         private string GetConnectionStringByName(string name)

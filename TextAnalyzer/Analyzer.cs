@@ -80,14 +80,29 @@ namespace TextAnalyzer
             foreach (KeyValuePair<string, List<string>> baseWordItem in wordForms)
             {
                 string baseWord = this.NormalizeWord(baseWordItem.Key);
+                if (String.IsNullOrEmpty(baseWord))
+                {
+                    continue;
+                }
+
                 if (!wordFormsInversed.ContainsKey(baseWord))
                 {
                     wordFormsInversed.Add(baseWord, baseWord);
                 }
 
+                if (baseWordItem.Value == null)
+                {
+                    continue;
+                }
+
                 foreach (string declinationWord in baseWordItem.Value)
                 {
                     string normalizedDeclination = this.NormalizeWord(declinationWord);
+                    if (String.IsNullOrEmpty(normalizedDeclination))
+                    {
+                        continue;
+                    }
+
                     if (!wordFormsInversed.ContainsKey(normalizedDeclination))
                     {
                         wordFormsInversed.Add(normalizedDeclination, baseWord);
@@ -99,6 +114,11 @@ namespace TextAnalyzer
             foreach (string word in words)
             {
                 string currentWord = this.NormalizeWord(word);
+                if (String.IsNullOrEmpty(currentWord))
+                {
+                    continue;
+                }
+
                 if (wordFormsInversed.TryGetValue(currentWord, out string baseWord))
                 {
                     currentWord = baseWord;
@@ -163,15 +183,25 @@ namespace TextAnalyzer
         /// <returns>Словарь базовых слов и их словоформ.</returns>
         public Dictionary<string, List<string>> GetWordsForm(string path)
         {
+            if (String.IsNullOrWhiteSpace(path))
+            {
+                throw new ArgumentException("Не указан путь к XML-файлу.", nameof(path));
+            }
+
             var doc = new XmlDocument();
             doc.Load(path);
             XmlNodeList list = doc.SelectNodes("annotation/text/paragraphs/paragraph/sentence/tokens/token");
             var wordsForms = new Dictionary<string, List<string>>();
 
+            if (list == null)
+            {
+                return wordsForms;
+            }
+
             foreach (XmlNode node in list)
             {
                 XmlNode subNode = node.SelectSingleNode("tfr/v/l");
-                if (subNode != null)
+                if (subNode != null && node.Attributes?["text"] != null && subNode.Attributes?["t"] != null)
                 {
                     string currentStr = node.Attributes["text"].Value;
                     string baseStr = subNode.Attributes["t"].Value;

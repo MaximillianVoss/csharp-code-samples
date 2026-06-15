@@ -73,9 +73,9 @@ namespace Logger
             {
                 this.CreateDate = (DateTime)createDate;
             }
-            this.Text = text;
-            this.Description = description;
-            this.type = type;
+            this.Text = text ?? string.Empty;
+            this.Description = description ?? string.Empty;
+            this.Type = type;
         }
         #endregion
 

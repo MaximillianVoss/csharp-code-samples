@@ -62,6 +62,37 @@ namespace BaseLibraries.Tests
         }
 
         [TestMethod]
+        public void GetInt_Throws_WhenInputStreamEnds()
+        {
+            TextReader originalIn = Console.In;
+            TextWriter originalOut = Console.Out;
+            using (var input = new StringReader("wrong" + Environment.NewLine))
+            using (var output = new StringWriter())
+            {
+                try
+                {
+                    Console.SetIn(input);
+                    Console.SetOut(output);
+                    var console = new BaseConsole();
+
+                    try
+                    {
+                        _ = console.GetInt("Number");
+                        Assert.Fail("Expected InvalidOperationException.");
+                    }
+                    catch (InvalidOperationException)
+                    {
+                    }
+                }
+                finally
+                {
+                    Console.SetIn(originalIn);
+                    Console.SetOut(originalOut);
+                }
+            }
+        }
+
+        [TestMethod]
         public void Print_WritesValueWithoutNewLine_WhenRequested()
         {
             TextWriter originalOut = Console.Out;
@@ -75,6 +106,29 @@ namespace BaseLibraries.Tests
                     console.Print("abc", newLine: false);
 
                     Assert.AreEqual("abc", output.ToString());
+                }
+                finally
+                {
+                    Console.SetOut(originalOut);
+                }
+            }
+        }
+
+        [TestMethod]
+        public void Print_WritesEmptyString_WhenValueIsNull()
+        {
+            TextWriter originalOut = Console.Out;
+            using (var output = new StringWriter())
+            {
+                try
+                {
+                    Console.SetOut(output);
+                    var console = new BaseConsole();
+                    string value = null;
+
+                    console.Print(value, newLine: false);
+
+                    Assert.AreEqual(string.Empty, output.ToString());
                 }
                 finally
                 {
