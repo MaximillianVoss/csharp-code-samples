@@ -33,7 +33,7 @@ if (-not (Test-Path -LiteralPath $vstest)) {
 
 Push-Location $root
 try {
-    & $msbuild ".\Base CSharp.sln" /restore /m /nr:false /p:Configuration=$Configuration /p:Platform=$Platform /v:minimal /nologo
+    & $msbuild ".\CSharp Code Samples.sln" /restore /m /nr:false /p:RestorePackagesConfig=true /p:Configuration=$Configuration /p:Platform=$Platform /v:minimal /nologo
     if ($LASTEXITCODE -ne 0) {
         throw "Build failed with exit code $LASTEXITCODE."
     }

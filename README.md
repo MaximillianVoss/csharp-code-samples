@@ -1,4 +1,4 @@
-# Base CSharp
+# csharp-code-samples
 
 <!-- repo-metadata:start -->
 <!-- repo-target-name: csharp-code-samples -->
@@ -18,6 +18,8 @@
 Learning-oriented C#/.NET Framework 4.8 sample collection with console helpers, WinForms/WPF windows and controls, WebForms examples, Excel/CSV parsing, logging, text analysis, and database utility code.
 
 The repository is intended as a compact toolbox of reusable classes, controls, and examples for coursework, labs, and small applied projects.
+
+Historical repository name: `Base-CSharp`.
 
 ## Состав
 
