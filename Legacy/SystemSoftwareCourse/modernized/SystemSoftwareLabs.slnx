@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SystemSoftwareLabs.Core.Tests/SystemSoftwareLabs.Core.Tests.csproj" />
+  <Project Path="SystemSoftwareLabs.Core/SystemSoftwareLabs.Core.csproj" />
+</Solution>
