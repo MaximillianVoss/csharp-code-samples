@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "original_loose_folders": [
+    "Архив\\System Softaware Lab 1",
+    "Архив\\System software step 2",
+    "Архив\\SystemSoftaware"
+  ],
+  "original_zip": "Архив\\SS проекты.zip",
+  "original_zip_sha256": "0236e06b74a14f33443ae17fde5c156fec65bcd0f2e02b9b03b7c29e0f25608b",
+  "original_zip_entries": 499,
+  "original_zip_file_entries": 410,
+  "private_signing_keys_excluded": 4,
+  "published_source_files": 160,
+  "published_source_bytes": 1113350,
+  "source_only_tag": "original-system-software-course-2012-2015",
+  "source_only_commit": "84bc6d14b37ad4fce62bd142799f39d7702b37d0",
+  "private_bundle": "ss-projects-original-zip.bundle",
+  "private_bundle_sha256": "96b265ca4f58fe62a24a81e16ea5480033af478149e8868a125274ed2a8df3e7"
+}
