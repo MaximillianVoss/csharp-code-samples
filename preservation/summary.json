@@ -1,0 +1,20 @@
+{
+  "generatedAtUtc": "2026-08-13T05:00:43.2503187+00:00",
+  "legacyName": "Gorner Scheme",
+  "actualLanguage": "C# / XAML",
+  "originalLocation": "C++\\Код C++\\Gorner Scheme",
+  "sourceTipUtc": "2015-05-19T18:04:00.0000000Z",
+  "historicalRecords": 139,
+  "historicalBytes": 13046243,
+  "exactSourceFiles": 30,
+  "exactSourceBytes": 83820,
+  "metadataOnlyFiles": 109,
+  "sensitiveMetadataRecords": 1,
+  "executableMetadataRecords": 7,
+  "privateArchive": {
+    "repository": "MaximillianVoss/legacy-native-projects-archive",
+    "head": "54a7410ae04822b5e609059ecaf0f4d56f729b8c",
+    "cleanAndSynchronized": true
+  },
+  "relatedCppModule": "MaximillianVoss/cpp-code-samples: Legacy/NumericalMethodsStudy2015"
+}

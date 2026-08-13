@@ -1,0 +1,30 @@
+ff821ac775aad17674111467e6599b5f70f218742073370df1d7569f9092d52f        5928  original\C++\Код C++\Gorner Scheme\Gorner Scheme.sln
+ee603e07357ece9dbeb7961ff831f658f7c887db57697958a08528e72f15af35         239  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.Shared\App.xaml
+cdd5200d5a555a8aa587ef89f175143fe9d859ca66ad839d228204d1474c6f70        6725  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.Shared\App.xaml.cs
+91cc904cc2b5c75bafdbcd157d32b68e9ea665da6250b3e7c5298ff19f711e53         790  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.Shared\Gorner Scheme.Shared.projitems
+80ae61d5441ba4b0a68e48eedec23540e784f7271e91e6379e54048c19091d20        1014  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.Shared\Gorner Scheme.Shared.shproj
+54be80ae48e4242d56170248e730ffac60a2828d07260a048e2ac0fd62386234         801  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.Windows\Assets\Logo.scale-100.png
+36855fbbc6c297223cd449a67d02f9c976dd3e432c9905b4ffc6af8f1eec47a9         329  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.Windows\Assets\SmallLogo.scale-100.png
+1dbcfb098cbbb33da94a6f4c28f2de82d9724b2854b5599a79f967f776f0fe36        2146  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.Windows\Assets\SplashScreen.scale-100.png
+dc825fcb94ff61d3b39368c27d311bdf74730e5ea9244472e5bfe511a1224b43         429  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.Windows\Assets\StoreLogo.scale-100.png
+69bab89f362819879b508905fa01eb9e3c2d1da8f89a5bd0db724963c591357c        3194  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.Windows\Common.cs
+ae7cee3cda1a9a200d6712f5ef2927ade6bf2ee9b14b38d91e99bf574c0f1dd6        7060  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.Windows\Gorner Scheme.Windows.csproj
+ef3bb37591f7033ff78ab2201ef320aff43456d23422c2af46bf150bfc668e7b         620  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.Windows\Gorner.cs
+2a2868908452206e505b095b4c8a0c363355b6966209c4e305eb1a8c88af98de        4482  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.Windows\MainPage.xaml
+58d82b23ef76a8218d7f9c9f6ccfd69d11f1771bedf3bc7ca2493cbf9c9423f9        4155  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.Windows\MainPage.xaml.cs
+42629679aa9c07b93e17c6f2dd3f8b4f61c1b9bc1765f24477f77ea3aac7730c        1504  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.Windows\Middle Method.cs
+ab3e43138598fa88d4048421a63fe6c8605c52bdc01452505042cad9478eefe6        1930  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.Windows\MultiplyPage.xaml
+5ba164cb16b1525904b38aa06708cd1bff82679cf4f9729e84a11a6fe923fa89        1931  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.Windows\MultiplyPage.xaml.cs
+a0cf3cb8650c7201740d0b0161e3d3d5b0be43161bc704d4a3b0bafe8cc45c82        1377  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.Windows\Package.appxmanifest
+716cd3ad383798712fae8548a9a40572347a1c8464622b17425870b0a9a83357        1433  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.Windows\Properties\AssemblyInfo.cs
+3de3f74a671942d28e5e579527b87aec8991181f22bde8e840bb499e46fdf367        2516  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.WindowsPhone\Assets\Logo.scale-240.png
+d4ecdfbbd559ccd977832206c230d908ae9a850369b66ae95dc0d54553b3ae7b         753  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.WindowsPhone\Assets\SmallLogo.scale-240.png
+3364afc56861e716ee521128ea05cf10b7688267d37cb4a124105a8a20446986       14715  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.WindowsPhone\Assets\SplashScreen.scale-240.png
+916254940c12e63cfceaedf420b765721e7f72599cd8f311475898c639ab84be        1122  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.WindowsPhone\Assets\Square71x71Logo.scale-240.png
+b18b3a86edf0871ec7067ef0d575fcc086e5d673e3e1fa1b54afad1b058a5347        2200  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.WindowsPhone\Assets\StoreLogo.scale-240.png
+2c35cebfefa70fc6f94773aa758dd61976042150ea55ad208d62e61686adeb07        4530  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.WindowsPhone\Assets\WideLogo.scale-240.png
+78269d53aa8d8228654183723b11bcd773d15174b00d644ea3fb4a447684366d        5880  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.WindowsPhone\Gorner Scheme.WindowsPhone.csproj
+14cc0e98a91849309aef2d82a52ebd25fb68b3e9a522b38ba7dc7af0d8d392b2         489  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.WindowsPhone\MainPage.xaml
+d6b44b2a8ba7ed37bd13541541d3fae3867b0aab2d1986047ab65453e4396c2e        2304  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.WindowsPhone\MainPage.xaml.cs
+b5be8ab0dbb112777957a527400a72418e4c478223e5e2f51220683f86efd0f1        1781  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.WindowsPhone\Package.appxmanifest
+4c004a3fb24f302ad4dc6d50531312280f44444820a2518ae3e16378806f9e69        1443  original\C++\Код C++\Gorner Scheme\Gorner Scheme\Gorner Scheme.WindowsPhone\Properties\AssemblyInfo.cs
