@@ -19,6 +19,9 @@ if ([string]::IsNullOrWhiteSpace($vsPath)) {
 
 $msbuild = Join-Path $vsPath "MSBuild\Current\Bin\amd64\MSBuild.exe"
 $vstest = Join-Path $vsPath "Common7\IDE\CommonExtensions\Microsoft\TestWindow\vstest.console.exe"
+$packagesPath = Join-Path $root 'packages'
+$globalPackagesPath = Join-Path $env:USERPROFILE '.nuget\packages'
+$packagesExisted = Test-Path -LiteralPath $packagesPath -PathType Container
 if (-not (Test-Path -LiteralPath $vstest)) {
     $vstest = Join-Path $vsPath "Common7\IDE\Extensions\TestPlatform\vstest.console.exe"
 }
@@ -31,9 +34,24 @@ if (-not (Test-Path -LiteralPath $vstest)) {
     throw "vstest.console.exe not found: $vstest"
 }
 
+if (-not (Test-Path -LiteralPath $globalPackagesPath -PathType Container)) {
+    throw "Global NuGet package cache not found: $globalPackagesPath"
+}
+
 Push-Location $root
 try {
-    & $msbuild ".\Base CSharp.sln" /restore /m /nr:false /p:Configuration=$Configuration /p:Platform=$Platform /v:minimal /nologo
+    & (Join-Path $root 'scripts\tests\restore-packages-config.tests.ps1')
+    & (Join-Path $root 'scripts\Restore-PackagesConfig.ps1') `
+        -RepositoryRoot $root
+
+    & $msbuild ".\Base CSharp.sln" /restore /m:1 /nr:false `
+        "/p:RestoreSources=$globalPackagesPath" `
+        /p:RestorePackagesConfig=false `
+        /p:RestoreIgnoreFailedSources=true `
+        /p:Configuration=$Configuration `
+        /p:Platform=$Platform `
+        /v:minimal `
+        /nologo
     if ($LASTEXITCODE -ne 0) {
         throw "Build failed with exit code $LASTEXITCODE."
     }
@@ -62,4 +80,19 @@ try {
 }
 finally {
     Pop-Location
+
+    if (-not $packagesExisted -and
+        (Test-Path -LiteralPath $packagesPath -PathType Container)) {
+        $packagesItem = Get-Item -LiteralPath $packagesPath -Force
+        $expectedPackagesPath = [IO.Path]::GetFullPath(
+            (Join-Path $root 'packages'))
+        if ($packagesItem.FullName -ne $expectedPackagesPath -or
+            $packagesItem.Parent.FullName -ne $root -or
+            $null -ne $packagesItem.LinkType -or
+            $null -ne $packagesItem.Target) {
+            throw "Refusing to remove unexpected packages path: $packagesPath"
+        }
+
+        Remove-Item -LiteralPath $packagesPath -Recurse -Force
+    }
 }
