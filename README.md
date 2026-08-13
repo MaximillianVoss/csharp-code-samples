@@ -29,6 +29,7 @@ The repository is intended as a compact toolbox of reusable classes, controls, a
 - `Custom Controls WF` / `Custom Controls WPF` - набор учебных WinForms/WPF контролов.
 - `Windows WF`, `Windows WPF`, `Windows ASP.NET` - примеры оконных и WebForms-приложений.
 - `Base Libraries.Tests` и legacy test projects - тесты для базовых библиотек, контролов и Excel reader.
+- `Legacy/GornerScheme2015` - C#/XAML-приложение 2015 года со схемой Горнера, точным архивом и современным тестируемым ядром.
 
 ## Contents
 
@@ -40,6 +41,7 @@ The repository is intended as a compact toolbox of reusable classes, controls, a
 - `Custom Controls WF` / `Custom Controls WPF` - educational WinForms/WPF control samples.
 - `Windows WF`, `Windows WPF`, `Windows ASP.NET` - WinForms, WPF, and WebForms application examples.
 - `Base Libraries.Tests` and legacy test projects - tests for base libraries, controls, and Excel reader.
+- `Legacy/GornerScheme2015` - a preserved 2015 C#/XAML Horner-scheme app with a modern tested core.
 
 ## Сборка / Build
 

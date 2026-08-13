@@ -57,6 +57,8 @@ try {
             throw "Tests failed for $relativePath with exit code $LASTEXITCODE."
         }
     }
+
+    & (Join-Path $root 'Legacy\GornerScheme2015\scripts\test.ps1')
 }
 finally {
     Pop-Location

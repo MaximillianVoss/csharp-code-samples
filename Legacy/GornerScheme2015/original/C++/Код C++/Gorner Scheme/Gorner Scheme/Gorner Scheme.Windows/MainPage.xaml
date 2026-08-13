@@ -1,0 +1,38 @@
+﻿<Page
+    x:Class="Gorner_Scheme.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Gorner_Scheme"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Background="#FF3A30A4">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="242"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="25*"/>
+            <RowDefinition Height="167*"/>
+        </Grid.RowDefinitions>
+        <Grid Margin="0,0,0,10" Background="#FF4639C5" Grid.ColumnSpan="3"/>
+        <TextBlock x:Name="textBlock" Margin="0,221,0,0" Grid.Row="1" TextWrapping="Wrap" Text="Enter polynom level" VerticalAlignment="Top" Height="32" FontFamily="Agency FB" FontSize="24" TextAlignment="Center" Grid.Column="1"/>
+        <TextBox x:Name="PolynomLevel" Margin="10,258,10,0" Grid.Row="1" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Background="#CCD6D6D6" BorderBrush="#CCD6D6D6" TextChanged="PolynomLevel_TextChanged" Grid.Column="1" TextAlignment="Center" FontFamily="Agency FB" FontSize="16"/>
+        <TextBlock x:Name="prevPolynomView" Margin="10,10,10,0" Grid.Row="1" TextWrapping="Wrap" Text="your polynom'll be here" VerticalAlignment="Top" Height="64" FontSize="42.667" FontFamily="Agency FB" TextAlignment="Center" LineHeight="8" Grid.ColumnSpan="3" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="polynomView" Margin="10,79,10,0" Grid.Row="1" TextWrapping="Wrap" Text="result polynom'll be here" VerticalAlignment="Top" Height="64" FontSize="42.667" FontFamily="Agency FB" TextAlignment="Center" LineHeight="8" Grid.ColumnSpan="3" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="textBlock_Copy" Margin="0,304,0,0" Grid.Row="1" TextWrapping="Wrap" Text="Start" VerticalAlignment="Top" Height="32" FontFamily="Agency FB" FontSize="24" TextAlignment="Center" Grid.Column="1"/>
+        <TextBox x:Name="startTextBox" Margin="10,341,10,0" Grid.Row="1" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Background="#CCD6D6D6" BorderBrush="#CCD6D6D6" Grid.Column="1" TextAlignment="Center" FontFamily="Agency FB" FontSize="16" TextChanged="startTextBox_TextChanged"/>
+        <TextBlock x:Name="textBlock_Copy1" Margin="0,386,0,0" Grid.Row="1" TextWrapping="Wrap" Text="End" VerticalAlignment="Top" Height="32" FontFamily="Agency FB" FontSize="24" TextAlignment="Center" Grid.Column="1"/>
+        <TextBox x:Name="endTextBox" Margin="10,423,10,0" Grid.Row="1" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Background="#CCD6D6D6" BorderBrush="#CCD6D6D6" Grid.Column="1" TextAlignment="Center" FontFamily="Agency FB" FontSize="16" TextChanged="endTextBox_TextChanged"/>
+        <TextBlock x:Name="textBlock_Copy2" Margin="0,466,0,0" Grid.Row="1" TextWrapping="Wrap" Text="Accuracy" VerticalAlignment="Top" Height="32" FontFamily="Agency FB" FontSize="24" TextAlignment="Center" Grid.Column="1"/>
+        <TextBox x:Name="accTextBox" Margin="10,503,10,0" Grid.Row="1" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Background="#CCD6D6D6" BorderBrush="#CCD6D6D6" Grid.Column="1" TextAlignment="Center" FontFamily="Agency FB" FontSize="16"/>
+        <Button x:Name="button" Content="Button" Grid.Column="1" HorizontalAlignment="Stretch" Margin="7,599,7,7" Grid.Row="1" VerticalAlignment="Stretch" Click="button_Click"/>
+        <TextBlock x:Name="rootTextBlock" Margin="10,143,10,0" Grid.Row="1" TextWrapping="Wrap" Text="root" VerticalAlignment="Top" Height="64" FontSize="42.667" FontFamily="Agency FB" TextAlignment="Center" LineHeight="8" Grid.ColumnSpan="3" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="signStartTxt" Grid.Column="2" HorizontalAlignment="Left" Margin="10,341,0,0" Grid.Row="1" TextWrapping="Wrap" Text="TextBlock" VerticalAlignment="Top"/>
+        <TextBlock x:Name="signEndTxt" Grid.Column="2" HorizontalAlignment="Left" Margin="10,423,0,0" Grid.Row="1" TextWrapping="Wrap" Text="TextBlock" VerticalAlignment="Top"/>
+        <Button x:Name="button1" Content="Next" Grid.Column="2" HorizontalAlignment="Right" Margin="0,0,7,7" Grid.Row="1" VerticalAlignment="Bottom" Height="38" Width="80" Click="button1_Click"/>
+
+    </Grid>
+</Page>
